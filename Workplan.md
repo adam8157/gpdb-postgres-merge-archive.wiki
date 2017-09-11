@@ -51,7 +51,7 @@ Path                        | Hacker(s)
 `src/backend/parser`        |
 `src/backend/po`            |
 `src/backend/port`          |
-`src/backend/postmaster`    |
+`src/backend/postmaster`    | @jchampio
 `src/backend/regex`         |
 `src/backend/replication`   |
 `src/backend/rewrite`       |
