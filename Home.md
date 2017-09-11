@@ -10,6 +10,8 @@ https://docs.google.com/spreadsheets/d/1dDDDqV4ysVmDHjzLPjZGO6IMJO5DKldbgIZv8x3u
 Some advice on dealing with merge conflicts:
 https://github.com/greenplum-db/gpdb/wiki/Merge-Conflict-Zoo
 
+How to create a merge iteration branch: https://github.com/greenplum-db/gpdb/wiki/Creating-a-merge-iteration-branch
+
 
 ## Tips & Tricks
 
