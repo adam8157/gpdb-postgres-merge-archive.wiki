@@ -5,7 +5,7 @@
 Spreadsheet that lists all the commits between 8.3 and 8.4:
 https://docs.google.com/spreadsheets/d/1dDDDqV4ysVmDHjzLPjZGO6IMJO5DKldbgIZv8x3uMJQ/edit?usp=sharing
 
-Some advice on dealing with merge confclits:
+Some advice on dealing with merge conflicts:
 https://github.com/greenplum-db/gpdb/wiki/Merge-Conflict-Zoo
 
 
