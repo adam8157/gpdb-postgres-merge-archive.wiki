@@ -74,7 +74,7 @@ Path                        | Hacker(s)
 ----------------------------|---------------------
 `src/bin/pg_dump`           |
 `src/bin/psql`           |
-`src/bin/initdb`           |
+`src/bin/initdb`           | @jchampio
 `src/bin/<remaining>`           |
 
 ## Languages
@@ -90,7 +90,7 @@ Path                        | Hacker(s)
 
 Path                        | Hacker(s)
 ----------------------------|---------------------
-`configure.in`
+`configure.in` | @jchampio
 `contrib` |
 `src/makefiles` |
 `src/port` |
