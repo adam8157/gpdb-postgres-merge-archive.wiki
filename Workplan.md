@@ -96,7 +96,7 @@ Path                        | Hacker(s)
 `src/port` |
 `src/template` |
 `src/test` |
-`src/timezone` |
+`src/timezone` | @hlinnaka
 `src/tools` |
 `src/tutorial` |
 
