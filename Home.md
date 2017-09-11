@@ -2,6 +2,8 @@
 
 ## Resources:
 
+Plan on breakdown into iterations: https://groups.google.com/a/greenplum.org/d/msg/gpdb-dev/qlTs4J36Xo4/OhGzrZDhCgAJ
+
 Spreadsheet that lists all the commits between 8.3 and 8.4:
 https://docs.google.com/spreadsheets/d/1dDDDqV4ysVmDHjzLPjZGO6IMJO5DKldbgIZv8x3uMJQ/edit?usp=sharing
 
