@@ -93,7 +93,7 @@ Path                        | Hacker(s)
 `configure.in` | @jchampio
 `contrib` |
 `src/makefiles` |
-`src/port` |
+`src/port` | @hlinnaka
 `src/template` |
 `src/test` |
 `src/timezone` |
