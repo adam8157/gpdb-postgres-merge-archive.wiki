@@ -59,6 +59,7 @@ Path                        | Hacker(s)
 `src/backend/storage`       |
 `src/backend/tcop`          |
 `src/backend/tsearch`       |
+`src/backend/utils`         | @tmeyer
 `src/backend/utils/adt`         |
 `src/backend/utils/<remaining>` |
 
