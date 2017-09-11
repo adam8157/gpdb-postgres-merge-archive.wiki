@@ -66,7 +66,7 @@ Path                        | Hacker(s)
 
 Path                        | Hacker(s)
 ----------------------------|---------------------
-`src/interfaces/`           | @hlinnaka
+`src/interfaces/`           | 
 
 ## Utils
 
@@ -94,7 +94,7 @@ Path                        | Hacker(s)
 `configure.in` | @jchampio
 `contrib` |
 `src/makefiles` |
-`src/port` | @hlinnaka
+`src/port` | 
 `src/template` |
 `src/test` |
 `src/timezone` |
