@@ -17,3 +17,20 @@ How to create a merge iteration branch: https://github.com/greenplum-db/gpdb/wik
 
 * Here's a little perl script that auto-resolves the most trivial merge conflicts: [[resolve-whitespace-diffs.pl]]
 * The upstream sources will be consulted regularly: clone a PostgreSQL tree into a directory named 8.4 and check out `REL8_4_STABLE`, and another one in a 8.3 directory with `REL8_3_STABLE`. That will make it easy to compare versions of files.
+
+## What is the definition of done?
+**Spirit is: are we realizing the value of the code that we have merged**
+1. Master CI is green 
+  * Tests run both w/ and w/o Orca
+  * Existing tests are green
+  * All test brought in from PG are green
+  * Listed here to be explicit but is included in the CI being green
+    * Upgradable gpupgrade from 5.x to Master -- pg_upgrade as a proxy until gpupgrade exists
+    * No platform regressions -- RHEL, SUSE, Ubuntu(?)
+    * Output a build at the end of each merge back into master
+1. If it works for HEAP it needs to work for AO/AOCO
+1. CVEs are identified and addressed -- to be addressed at the very end of the cycle
+1. Benchmarking performance monthly -- to be done by a different team
+1. Fast/slow retro -- +/∆
+
+
