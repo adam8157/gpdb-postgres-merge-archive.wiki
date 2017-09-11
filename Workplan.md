@@ -73,6 +73,7 @@ Path                        | Hacker(s)
 Path                        | Hacker(s)
 ----------------------------|---------------------
 `src/bin/pg_dump`           | @tmeyer
+`src/bin/pg_ctl`           | @tmeyer
 `src/bin/psql`           |
 `src/bin/initdb`           | @jchampio
 `src/bin/<remaining>`           |
