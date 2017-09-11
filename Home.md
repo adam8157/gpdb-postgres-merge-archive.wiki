@@ -30,7 +30,7 @@ How to create a merge iteration branch: https://github.com/greenplum-db/gpdb/wik
     * Output a build at the end of each merge back into master
 * If it works for HEAP it needs to work for AO/AOCO
 * CVEs are identified and addressed -- to be addressed at the very end of the cycle
-* Benchmarking performance monthly -- to be done by a different team
+* Benchmarking performance monthly
 * Fast/slow retro -- +/∆
 
 
