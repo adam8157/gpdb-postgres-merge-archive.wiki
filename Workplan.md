@@ -59,7 +59,7 @@ Path                        | Hacker(s)
 `src/backend/storage`       |
 `src/backend/tcop`          |
 `src/backend/tsearch`       | @hlinnaka
-`src/backend/utils/adt`         |
+`src/backend/utils/adt`         | @jchampio
 `src/backend/utils/<remaining>` |
 
 ## Frontend
