@@ -82,10 +82,10 @@ Path                        | Hacker(s)
 
 Path                        | Hacker(s)
 ----------------------------|---------------------
-`src/pl/plpgsql`            |
-`src/pl/plperl`            |
-`src/pl/plpython`            |
-`src/pl/pltcl`            |
+`src/pl/plpgsql`            | @hlinnaka
+`src/pl/plperl`            | @hlinnaka
+`src/pl/plpython`            | @hlinnaka
+`src/pl/pltcl`            | @hlinnaka
 
 ## The rest..
 
