@@ -30,7 +30,7 @@ Path                        | Hacker(s)
 `src/backend/access/nbtree` |
 `src/backend/access/transam` |
 `src/backend/bootstrap`     | 
-`src/backend/catalog`       | @hlinnaka
+`src/backend/catalog`       | 
 `src/backend/cdb`           |
 `src/backend/codegen`       |
 `src/backend/commands`      |
@@ -58,7 +58,7 @@ Path                        | Hacker(s)
 `src/backend/snowball`      |
 `src/backend/storage`       |
 `src/backend/tcop`          |
-`src/backend/tsearch`       |
+`src/backend/tsearch`       | @hlinnaka
 `src/backend/utils/adt`         |
 `src/backend/utils/<remaining>` |
 
