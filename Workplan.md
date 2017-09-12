@@ -58,7 +58,7 @@ Path                        | Hacker(s)
 `src/backend/snowball`      |
 `src/backend/storage`       |
 `src/backend/tcop`          |
-`src/backend/tsearch`       | @hlinnaka
+`src/backend/tsearch`       | 
 `src/backend/utils/adt`         | @jchampio
 `src/backend/utils/<remaining>` |
 
