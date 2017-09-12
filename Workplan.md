@@ -91,7 +91,7 @@ Path                        | Hacker(s)
 
 Path                        | Hacker(s)
 ----------------------------|---------------------
-`configure.in` |
+`configure.in` | @jchampio
 `contrib` |
 `src/makefiles` |
 `src/port` | 
