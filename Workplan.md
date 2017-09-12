@@ -30,7 +30,7 @@ Path                        | Hacker(s)
 `src/backend/access/nbtree` |
 `src/backend/access/transam` |
 `src/backend/bootstrap`     | 
-`src/backend/catalog`       |
+`src/backend/catalog`       | @hlinnaka
 `src/backend/cdb`           |
 `src/backend/codegen`       |
 `src/backend/commands`      |
@@ -66,7 +66,7 @@ Path                        | Hacker(s)
 
 Path                        | Hacker(s)
 ----------------------------|---------------------
-`src/interfaces/`           | @hlinnaka
+`src/interfaces/`           | 
 
 ## Utils
 
