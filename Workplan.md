@@ -48,7 +48,7 @@ Path                        | Hacker(s)
 `src/backend/optimizer/plan`     |
 `src/backend/optimizer/prep`     |
 `src/backend/optimizer/util`     |
-`src/backend/parser`        |
+`src/backend/parser`        | @hlinnaka
 `src/backend/po`            |
 `src/backend/port`          |
 `src/backend/postmaster`    |
