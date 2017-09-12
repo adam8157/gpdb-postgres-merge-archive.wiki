@@ -74,7 +74,7 @@ Path                        | Hacker(s)
 ----------------------------|---------------------
 `src/bin/pg_dump`           | @jchampio
 `src/bin/pg_ctl`           |
-`src/bin/psql`           |
+`src/bin/psql`           | @jchampio
 `src/bin/initdb`           |
 `src/bin/<remaining>`           |
 
