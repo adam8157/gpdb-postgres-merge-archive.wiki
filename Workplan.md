@@ -51,7 +51,7 @@ Path                        | Hacker(s)
 `src/backend/parser`        |
 `src/backend/po`            |
 `src/backend/port`          |
-`src/backend/postmaster`    | @jchampio
+`src/backend/postmaster`    |
 `src/backend/regex`         |
 `src/backend/replication`   |
 `src/backend/rewrite`       |
@@ -59,7 +59,6 @@ Path                        | Hacker(s)
 `src/backend/storage`       |
 `src/backend/tcop`          |
 `src/backend/tsearch`       |
-`src/backend/utils`         | @tmeyer
 `src/backend/utils/adt`         |
 `src/backend/utils/<remaining>` |
 
@@ -73,10 +72,10 @@ Path                        | Hacker(s)
 
 Path                        | Hacker(s)
 ----------------------------|---------------------
-`src/bin/pg_dump`           | @tmeyer
-`src/bin/pg_ctl`           | @tmeyer
+`src/bin/pg_dump`           |
+`src/bin/pg_ctl`           |
 `src/bin/psql`           |
-`src/bin/initdb`           | @jchampio
+`src/bin/initdb`           |
 `src/bin/<remaining>`           |
 
 ## Languages
@@ -92,7 +91,7 @@ Path                        | Hacker(s)
 
 Path                        | Hacker(s)
 ----------------------------|---------------------
-`configure.in` | @jchampio
+`configure.in` |
 `contrib` |
 `src/makefiles` |
 `src/port` | 
