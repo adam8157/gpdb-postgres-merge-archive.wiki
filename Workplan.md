@@ -66,7 +66,7 @@ Path                        | Hacker(s)
 
 Path                        | Hacker(s)
 ----------------------------|---------------------
-`src/interfaces/`           | 
+`src/interfaces/`           | @hlinnaka
 
 ## Utils
 
