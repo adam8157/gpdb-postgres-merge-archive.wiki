@@ -60,7 +60,7 @@ Path                        | Hacker(s)
 `src/backend/tcop`          |
 `src/backend/tsearch`       | 
 `src/backend/utils/adt`         | @jchampio
-`src/backend/utils/<remaining>` |
+`src/backend/utils/<remaining>` | @hlinnaka (guc.c)
 
 ## Frontend
 
