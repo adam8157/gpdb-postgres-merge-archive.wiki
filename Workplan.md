@@ -33,7 +33,7 @@ Path                        | Hacker(s)
 `src/backend/catalog`       | 
 `src/backend/cdb`           |
 `src/backend/codegen`       |
-`src/backend/commands`      |
+`src/backend/commands`      | @hlinnaka
 `src/backend/executor/node*`      |
 `src/backend/executor/exec*`      |
 `src/backend/executor/<remaining>`      |
