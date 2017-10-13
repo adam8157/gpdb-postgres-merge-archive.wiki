@@ -74,7 +74,7 @@ for ((i = 0; i < ${num_conflicts}; ++i)); do
 		print_stats "$tmpfile" 'none'   "$i" "$file";
 		print_stats "$tmpfile" 'ours'   "$i" "$file";
 		print_stats "$tmpfile" 'theirs' "$i" "$file";
-	) | tee /tmp/out.$i | sort
+	) | sort
 done | ./annotate-diffs.awk
 ```
 ### `resolve-merge-hunk.pl`
