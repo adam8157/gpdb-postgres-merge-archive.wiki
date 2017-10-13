@@ -1,5 +1,3 @@
-# tip-grep
-
 [[Get it here|tip-grep]]
 
 Does a `git grep` for a text snippet on the head (tip) of each "interesting"
