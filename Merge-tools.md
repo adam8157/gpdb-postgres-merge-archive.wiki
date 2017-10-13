@@ -1,5 +1,7 @@
 # tip-grep
 
+[[Get it here|tip-grep]]
+
 Does a `git grep` for a text snippet on the head (tip) of each "interesting"
 branch. For us, the interesting branches are postgres stable branches, gpdb
 master, and our own branches pointing at iteration ends. Adding or removing a
