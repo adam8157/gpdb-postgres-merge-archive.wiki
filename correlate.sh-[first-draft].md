@@ -1,6 +1,6 @@
 This is a set of three scripts that work together in an attempt to tell you *where* both sides of a merge conflict come from -- specifically, if either side (or both) comes from an upstream version of Postgres. It's very sloppy and uses a weak heuristic (the size of the diff), and there are very few comments at the moment (sorry), but hopefully it can paint a picture of where a file comes from.
 
-The top-level script is `correlate.sh`. Save the other two scripts next to it and make them executable (you don't have to call them directly). Point `correlate` at a file with merge conflicts and it will try to tell you, for each conflict, whether either side came from upstream Postgres (and which versions).
+The top-level script is `correlate.sh`. Put it in the top level of your local git clone of gpdb, and add postgres as a git remote. Save the other two scripts in the same directory and make them executable (you don't have to call them directly). Point `correlate.sh` at a file with merge conflicts and it will try to tell you, for each conflict, whether either side came from upstream Postgres (and which versions).
 
 Eventually I should rewrite this into a single utility, with comments. Preferably with something that's not Awk or Perl.
 
