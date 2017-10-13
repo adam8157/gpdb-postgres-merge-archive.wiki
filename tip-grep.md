@@ -1,4 +1,4 @@
-[[Get it here|tip-grep]]
+[[Get it here|tip-grep.sh]]
 
 Does a `git grep` for a text snippet on the head (tip) of each "interesting"
 branch. For us, the interesting branches are postgres stable branches, gpdb
@@ -16,7 +16,7 @@ the '--fixed-strings' from the git grep command.
 Examples:
 
     # Search across branches for text in a file
-    tip-grep tip-grep IndexScan_BeginIndexScan src/backend/executor/execDynamicIndexScan.c
+    tip-grep IndexScan_BeginIndexScan src/backend/executor/execDynamicIndexScan.c
 
     # Search across branches for text in any file in the current working directory
-    tip-grep tip-grep IndexScan_BeginIndexScan
+    tip-grep IndexScan_BeginIndexScan
