@@ -29,7 +29,7 @@ for branch in "${tips[@]}"; do
     else
         for path in "${files[@]}"; do
             echo "$branch:$path"
-            git show "$branch:$path" | grep -F -C3 --color=always "$pattern" # | sed 's/    /\\t/g'
+            git show "$branch:$path" | grep --fixed-strings -C3 --color=always "$pattern" # | sed 's/    /\\t/g'
         done
     fi
 done
