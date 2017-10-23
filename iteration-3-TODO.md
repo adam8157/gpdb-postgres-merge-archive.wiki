@@ -6,5 +6,5 @@ This is a list of blockers before we can merge `iteration_3_redux` branch into `
 
 * Failure in gpperfmon tests. `skew_cpu` isn't calculated correctly for some reason. See e.g. https://gpdb.data.pivotal.ci/teams/main/pipelines/postgres_merge/jobs/MM_gpperfmon/builds/12. Jacob opened a github issue about his theory on why it's failing: https://github.com/greenplum-db/gpdb/issues/3585
 
-* (DONE, waiting for the pipeline to confirm that it's fixed) ExecInsert scribbles on existing tuples. This is causing the `MM_gpcheckcat` failure. Jacob has a WIP patch for that: https://github.com/jchampio/gpdb/commit/a28f67e2ff730d3bc727d77863f92d6112dafba3
+* `MM_gpcheckcat` failure. We thought it was because of the ExecInsert-not-making-a-copy-of-tuple issue, but it's still failing.
 
