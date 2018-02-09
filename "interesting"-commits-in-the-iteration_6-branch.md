@@ -172,18 +172,6 @@ Date:   Fri Feb 2 10:18:19 2018 +0100
     It seems that this should've failed in previous versions too, for
     hunting for 'missing data in column j' errors..
 
-commit 79b7a316577425fb3ec2d992a9eeb68ee62b52f9
-Author: Daniel Gustafsson <dgustafsson@pivotal.io>
-Date:   Fri Feb 2 08:38:13 2018 +0100
-
-    Temporarily bump the regression.diffs output in CI
-    
-    Since the merge repo can be expected to produce quite a lot of
-    test failures, bump the limit on regression.diffs output to aid
-    debugging.
-    
-    This commit should be reverted before merging back into master.
-
 commit 8ec14a8c184f72bf213952a668961cc551076b35
 Author: Daniel Gustafsson <dgustafsson@pivotal.io>
 Date:   Thu Feb 1 17:02:53 2018 +0100
