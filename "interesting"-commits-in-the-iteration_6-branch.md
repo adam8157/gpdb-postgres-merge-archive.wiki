@@ -6,6 +6,38 @@ I scanned through the commit log, and picked all the commits that seemed "intere
 * psql line endings
 * default bytea_output changed to 'hex'
 
+# Commit message draft
+
+Cherry picked bug fixes:
+
+This includes cherry-picks of some upstream commits from later in the 9.0 series,
+or from later PostgreSQL versions, to fix bugs that the regression tests happened
+to hit.
+
+* Update PL/perl tests for multi-dimensional arrays, to match PostgreSQL v10.
+  We had backported the feature earlier, so let's keep the tests in sync. Also
+  update one related error message to match upstream.
+
+* To fix join removal bugs, all of src/backend/optimizer/plan/analyzejoins.c was
+  cherry-picked from the tip of Postgres REL9_0_STABLE branch. Also, commits
+  b78f6264eb and bab9f1d585b.
+
+* Commit c45841f9e1, to fix a bug with whole-row references to append subplans.
+
+* Commit 894fc6b763, to fix a bug in aclexplode function.
+
+* Commit ea46000a40, to "Arrange for client authentication to occur before we
+  select a specific database to connect to". We had backported this earlier
+  already, this brings in more parts that are now applicable to GPDB. This
+  allows us to remove some hacks in place that worked around the lack of
+  BKI_ROWTYPE_OID, which we now have.
+
+* Commit b220b5a3e3, to avoid crashing when we have problems unlinking files
+  post-commit.
+
+
+# Remaining interesting commits not covered by the above.
+
 
 ```
 commit 1e829326fcfd28ebae7b4920c860bcdfde93237d
