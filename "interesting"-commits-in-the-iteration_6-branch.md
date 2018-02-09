@@ -353,16 +353,6 @@ Date:   Fri Jan 26 19:47:01 2018 +0200
     INSERT/UPDATE/DELETE, such that removing a trivial SubqueryScan also removes
     a Flow that was important.
 
-commit 31dab805ffc3db2524c44b71c1ea7422263fa785
-Author: Jacob Champion <pchampion@pivotal.io>
-Date:   Thu Jan 25 12:35:23 2018 -0800
-
-    auth_constraint.source: fix atmsort
-    
-    atmsort sometimes treats the triple-dash as the beginning of a table,
-    which screws up sorting. Use double-dashes to assist with debugging
-    failures.
-
 commit c69e0ce9fe97c0bed5a786e52222057be5792657
 Author: Jacob Champion <pchampion@pivotal.io>
 Date:   Thu Jan 25 14:00:15 2018 -0800
