@@ -1,5 +1,12 @@
 I scanned through the commit log, and picked all the commits that seemed "interesting". These possibly need to be mentioned in the merge commit message, or extracted into separate PRs against master, or something else.
 
+# Things to mention in the commit message
+
+* Whitespace is significant in tests
+* psql line endings
+* default bytea_output changed to 'hex'
+
+
 ```
 commit 1e829326fcfd28ebae7b4920c860bcdfde93237d
 Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
@@ -49,18 +56,6 @@ Date:   Wed Feb 7 19:06:52 2018 +0200
     was only revealed now because we added btree and hash operator classes to
     hstore, and tests to exercise them. I bet you could reproduce the error
     with any other user-defined datatype with btree and hash opclasses.
-
-commit 7d63ab51dc2593aa52e0d5a21ae742c33c7c5f35
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Wed Feb 7 14:10:24 2018 +0200
-
-    Fix tests for change in default bytea_escape.
-
-commit 5643f117e2bb1c9b2cf787c63afd6889d0962e0d
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Wed Feb 7 14:07:43 2018 +0200
-
-    Fix whitespace in 'gpfdist' tests.
 
 commit efac1c1fffec00454e487843db9d599e8ba05745
 Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
