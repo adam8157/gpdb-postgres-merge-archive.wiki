@@ -64,15 +64,6 @@ other issue:
 
 
 ```
-commit 586984d5bf25deaf0ab672f77b6b37ca9e12cfdf
-Author: Daniel Gustafsson <dgustafsson@pivotal.io>
-Date:   Wed Feb 7 21:36:37 2018 +0100
-
-    Fix TableAttrs query in pg_dump
-    
-    The attencoding is no more, so we need to guard against the fnumber
-    being negative to avoid error messages.
-
 commit a4ab18e8fc794a45679192cd6c724b64c835c694
 Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
 Date:   Wed Feb 7 19:06:52 2018 +0200
