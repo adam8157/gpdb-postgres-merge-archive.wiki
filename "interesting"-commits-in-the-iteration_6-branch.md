@@ -137,12 +137,6 @@ Date:   Thu Feb 1 17:02:53 2018 +0100
 
     Update mock files to match new explain code
 
-commit ae5cd738d2bb9f62aaf2e328091bd2da3767a8f4
-Author: Daniel Gustafsson <dgustafsson@pivotal.io>
-Date:   Wed Jan 31 22:54:52 2018 +0100
-
-    Move Greenplum specific code to explain_gp.c
-
 commit 1a2158bdda9b810df9c903e4b14ede25637ef9e7
 Author: Daniel Gustafsson <dgustafsson@pivotal.io>
 Date:   Wed Jan 31 12:35:13 2018 +0100
@@ -156,23 +150,6 @@ Date:   Wed Jan 31 12:35:13 2018 +0100
     different, but at least keeping the API intact will highlight
     merge conflicts when we need to update our code.
 
-commit 294a4b1813caf77b2cba9a78157f1298a3628514
-Author: Daniel Gustafsson <dgustafsson@pivotal.io>
-Date:   Wed Jan 31 10:48:04 2018 +0100
-
-    Include cdbexplain.c in explain.c
-    
-    Since the functions in cdbexplan.c will need to use the new static
-    API in explain.c, rather than exposing that let's just #include
-    the file as it's only used from explain.c. The alternative would
-    be to concatenate the contents into explain.c but that wouldn't
-    improve mergeability and readability (since the result would be
-    huge) so let's take this opportunity to move GPDB specific code
-    out from explain.c instead.
-    
-    This is not the end result as the file should be moved as well
-    to src/backends/commands, but that will be a later follow-up
-    commit.
 
 commit 865207722dfdd41055bef39502cf0b5ae5647973
 Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
