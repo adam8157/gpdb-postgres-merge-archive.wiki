@@ -259,19 +259,26 @@ Date:   Tue Jan 30 10:09:35 2018 +0200
     
     Upstream commit:
     
-    commit 7fc0f06221d22632daa3ff8b70919b43e8a242ca
-    Author: Tom Lane <tgl@sss.pgh.pa.us>
-    Date:   Fri Nov 20 20:38:12 2009 +0000
+I HAD THIS WRONG IN THE COMMIT MESSAGE. CORRECT UPSTREAM COMMIT c45841f9e199a05c95cb8af51ebc97470fec17b8:
+
+commit c45841f9e199a05c95cb8af51ebc97470fec17b8
+Author: Tom Lane <tgl@sss.pgh.pa.us>
+Date:   Fri Jul 11 19:12:48 2014 -0400
+
+    Fix bug with whole-row references to append subplans.
     
-        Add a WHEN clause to CREATE TRIGGER, allowing a boolean expression to be
-        checked to determine whether the trigger should be fired.
+    ExecEvalWholeRowVar incorrectly supposed that it could "bless" the source
+    TupleTableSlot just once per query.  But if the input is coming from an
+    Append (or, perhaps, other cases?) more than one slot might be returned
+    over the query run.  This led to "record type has not been registered"
+    errors when a composite datum was extracted from a non-blessed slot.
     
-        For BEFORE triggers this is mostly a matter of spec compliance; but for AFTER
-        triggers it can provide a noticeable performance improvement, since queuing of
-        a deferred trigger event and re-fetching of the row(s) at end of statement can
-        be short-circuited if the trigger does not need to be fired.
-    
-        Takahiro Itagaki, reviewed by KaiGai Kohei.
+    This bug has been there a long time; I guess it escaped notice because when
+    dealing with subqueries the planner tends to expand whole-row Vars into
+    RowExprs, which don't have the same problem.  It is possible to trigger
+    the problem in all active branches, though, as illustrated by the added
+    regression test.
+
 
 commit c5b0be13dca68dd230a76e9e7f8a71ffadcc47a8
 Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
