@@ -8,6 +8,10 @@ I scanned through the commit log, and picked all the commits that seemed "intere
 
 # Commit message draft
 
+Merge up to PostgreSQL 9.0devel, to the point just before Hot Standby
+
+This is the first batch of commits from PostgreSQL 9.0. This takes us almost up to 8.5alpha3, to the point just before the Hot Standby commit.
+
 Cherry picked bug fixes:
 
 This includes cherry-picks of some upstream commits from later in the 9.0 series,
