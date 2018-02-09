@@ -12,6 +12,24 @@ Merge up to PostgreSQL 9.0devel, to the point just before Hot Standby
 
 This is the first batch of commits from PostgreSQL 9.0. This takes us almost up to 8.5alpha3, to the point just before the Hot Standby commit. (The development branch was labeled 8.5devel at the time, because it was decided only later in the release cycle, to bump the version number to 9.0.)
 
+Notable upstream changes in this batch: (EXPAND THESE)
+
+* join removal
+
+* EXPLAIN refactoring
+
+* Deferred unique constraints
+
+* bytea_output default changed to 'hex'
+
+* plpython test rearrangement
+
+* flat file removal
+
+* ModifyTable
+
+* LockRows
+
 Cherry picked bug fixes:
 
 This includes cherry-picks of some upstream commits from later in the 9.0 series,
