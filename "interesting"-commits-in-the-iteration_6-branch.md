@@ -16,6 +16,8 @@ Notable upstream changes in this batch, from a GPDB point of view: (EXPAND THESE
 
 * EXPLAIN code was heavily refactored in the upstream. You can now specify JSON (or YAML or XML) format output. To make that work with all the GPDB addons and changes to EXPLAIN, cdbexplain.c was moved to src/backend/commands/explain_gp.c, and it is now #included from explain.c. In EXPLAIN ANALYZE, the actual cost and row numbers are now printed on the same line as the estimated costs, like in upstream, instead of the separate lines with "Rows in" and "Rows Out" etc. fields. A lot of the extra GPDB information printed in the text format, is not yet present in the JSON or other formats. Some GPDB specific information which was previously always printed now requires EXPLAIN (verbose). The work remaining on this refactoring is to convert the GPDB EXPLAIN GUCs to EXPLAIN options, and to ensure that the formats are valid when these options are turned on.
 
+* EXPLAIN (COSTS OFF) option was added. We could start using this in all the GPDB-added tests too, that currently rely on 'gpdiff' to mask out the costs from the plans.
+
 * Deferred unique constraints. These work, but if a deferred constraint violation is caught at COMMIT time, the error message is not very nice. To fix that, some work is required in the error handling of errors during distributed commit.
 
 * bytea_output default changed to 'hex'. We had already backported the bytea_output setting, but left the default to 'escape'. It is now changed to 'hex', which caused quite a few changes in expected outputs.
