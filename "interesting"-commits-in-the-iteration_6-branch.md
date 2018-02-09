@@ -94,20 +94,6 @@ Date:   Thu Feb 1 17:02:53 2018 +0100
 
     Update mock files to match new explain code
 
-commit 1a2158bdda9b810df9c903e4b14ede25637ef9e7
-Author: Daniel Gustafsson <dgustafsson@pivotal.io>
-Date:   Wed Jan 31 12:35:13 2018 +0100
-
-    Use upstream row counts and sort key printing
-    
-    Revert to using the upstream way of printing row counts to make
-    the plans less vertically noisy. Also refactor the sort key
-    printing to closer match what is in upstream. The underlying
-    data is rather different so show_sort_info() is completely
-    different, but at least keeping the API intact will highlight
-    merge conflicts when we need to update our code.
-
-
 commit 865207722dfdd41055bef39502cf0b5ae5647973
 Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
 Date:   Tue Jan 30 11:26:08 2018 +0200
