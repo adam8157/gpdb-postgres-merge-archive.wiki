@@ -492,12 +492,4 @@ Date:   Tue Jan 23 14:53:44 2018 +0200
 
     Renumber some OIDs, to match upstream and avoid duplicates.
 
-commit bca3be1b63b9617e2b7bcecf1f69dedc2e88f406
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Tue Jan 23 14:48:55 2018 +0200
-
-    Remove pg_autovacuum.h.
-    
-    This was removed in PostgreSQL 8.4 already, but we failed to remove it
-    during the 8.4 merge apparently. It wasn't used for anything anymore.
 ```
