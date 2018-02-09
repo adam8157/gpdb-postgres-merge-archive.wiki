@@ -81,14 +81,6 @@ Date:   Wed Feb 7 19:06:52 2018 +0200
     hstore, and tests to exercise them. I bet you could reproduce the error
     with any other user-defined datatype with btree and hash opclasses.
 
-commit efac1c1fffec00454e487843db9d599e8ba05745
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Wed Feb 7 14:01:02 2018 +0200
-
-    We no longer allow two function parameters to have the same name.
-    
-    Fix test to not do that.
-
 commit 865207722dfdd41055bef39502cf0b5ae5647973
 Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
 Date:   Tue Jan 30 11:26:08 2018 +0200
@@ -149,24 +141,6 @@ Date:   Fri Jan 26 19:47:01 2018 +0200
     INSERT/UPDATE/DELETE, such that removing a trivial SubqueryScan also removes
     a Flow that was important.
 
-commit c69e0ce9fe97c0bed5a786e52222057be5792657
-Author: Jacob Champion <pchampion@pivotal.io>
-Date:   Thu Jan 25 14:00:15 2018 -0800
-
-    auth.c: reimplement check_auth_time_constraints_internal
-    
-    Now that flat files are gone, we need to walk pg_auth_time_constraint
-    directly when checking time-based authorization.
-    
-    For this to work during client authentication, we need the same
-    modifications for pg_auth_time_constraint that have already been applied
-    to pg_authid and pg_auth_members:
-    
-    - we need an index and row schema for the relation
-    - the relation and its index must be marked critical/shared and be
-      explicitly loaded during relcache initialization
-    - when walking the relation, if relcache initialization isn't done yet,
-      we can't use the index
 
 commit e94a84dc63d559c15ff4bf87996d279760e0d60c
 Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
@@ -180,31 +154,6 @@ Date:   Thu Jan 25 13:45:07 2018 +0200
     Now that we reached that commit in the merge, let's get on with times and
     change the default to match upstream.
 
-commit 9cdd0f54ab625b19814ccdbb844d59eebe0a7dac
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Wed Jan 24 23:55:56 2018 +0200
-
-    Fix FOR SHARE / FOR UPDATE, at least in simple cases.
-    
-    There are two lines of attack in the same commit:
-    
-    1. Fix handling of the new LockRows plan type. Add walker/mutator,
-       serialization, etc.
-    
-    2. Don't create a LockRows node for distributed tables. In GPDB, any
-       updates on a distributed table grabs an ExclusiveLock, which locks out
-       all other processes. Therefore, you don't need tuple-level locks. (We
-       didn't acquire them before this merge either.)
-    
-    FIXME:
-    
-    There are still this issue, if you have distributed plan, with LockRows
-    nodes:
-    
-    postgres=# create table foo (id int4) distributed by (id);
-    CREATE TABLE
-    postgres=# select * from foo, pg_class for update;
-    ERROR:  no parameter found for initplan subquery (cdbsubplan.c:285)
 
 commit 1978c02614ec43e2b0a9601312464ce07d749f73
 Author: Jacob Champion <pchampion@pivotal.io>
