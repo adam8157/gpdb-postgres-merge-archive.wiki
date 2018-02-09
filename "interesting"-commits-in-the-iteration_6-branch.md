@@ -136,19 +136,6 @@ Date:   Fri Jan 26 19:47:01 2018 +0200
     a Flow that was important.
 
 
-commit e94a84dc63d559c15ff4bf87996d279760e0d60c
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Thu Jan 25 13:45:07 2018 +0200
-
-    Change the default line-ending format in psql.
-    
-    Commit 1753337cf5 introduced the new format, and also changed the default.
-    We had backported the introduction of the new format in GDPB, along with
-    the rest of 'psql', but we had changed the default back to the old format.
-    Now that we reached that commit in the merge, let's get on with times and
-    change the default to match upstream.
-
-
 commit 1978c02614ec43e2b0a9601312464ce07d749f73
 Author: Jacob Champion <pchampion@pivotal.io>
 Date:   Tue Jan 23 18:29:57 2018 -0800
