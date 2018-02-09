@@ -88,49 +88,6 @@ Date:   Wed Feb 7 14:01:02 2018 +0200
     We no longer allow two function parameters to have the same name.
     
     Fix test to not do that.
-
-
-commit 6ddca048ac66dc0640000041641291270478867e
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Wed Feb 7 09:26:06 2018 +0200
-
-    Make gpdiff a bit smarter about EXPLAIN (COSTS OFF).
-    
-    * Don't apply the usual EXPLAIN re-formatting to EXPLAIN (COSTS OFF). Most
-      of the EXPLAIN (COSTS OFF) statements in the regression suite had the
-      "EXPLAIN (COSTS OFF)" on a separate line, and gpdiff actually didn't
-      recognize those as EXPLAIN statements at all. That was good, but let's
-      make this more robust, and also make it work as we'd like when the
-      statement is on the same line as the EXPLAIN.
-    
-    * Don't re-order rows in EXPLAIN output. The order of EXPLAIN is
-      well-defined, and if e.g. the inner and outer sides of a join are swapped,
-      we want to know.
-
-commit d87f38139949d7b27f91f1184d79e28252087612
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Tue Feb 6 19:34:28 2018 +0200
-
-    Use VERBOSE option, memory usage details are now not printed otherwise.
-
-
-commit 56edb09c6580256203935d5167110fcca841c14f
-Author: Daniel Gustafsson <dgustafsson@pivotal.io>
-Date:   Fri Feb 2 21:28:35 2018 +0100
-
-    Another attempt at fixing auth_constraints
-    
-    Since we no longer can trigger on DML against the system catalog,
-    add the superuser check WARNING that was lost from the trigger to
-    check_auth_time_constraints().
-    
-    In order for a time constraint to be placed on a superuser, another
-    superuser must override the system catalog DML protection and
-    insert it directly into the catalog bypassing the normal ALTER ROLE
-    syntax. The warning the trigger gave won't deter an admin that will
-    go to such lengths, so for now lets keep it simple and add a check
-    such that it can easily be picked up at least.
-
 commit 8ec14a8c184f72bf213952a668961cc551076b35
 Author: Daniel Gustafsson <dgustafsson@pivotal.io>
 Date:   Thu Feb 1 17:02:53 2018 +0100
