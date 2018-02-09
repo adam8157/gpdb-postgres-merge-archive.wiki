@@ -107,15 +107,6 @@ Date:   Wed Feb 7 09:26:06 2018 +0200
       well-defined, and if e.g. the inner and outer sides of a join are swapped,
       we want to know.
 
-commit b7def9fdf1e4b37c1f70dd734804b3b0ac91702d
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Tue Feb 6 22:02:14 2018 +0200
-
-    Fix deferred constraints.
-    
-    Allow internal triggers created for deferred unique constraints to fire on
-    segments. Foreign keys are still disabled.
-
 commit d87f38139949d7b27f91f1184d79e28252087612
 Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
 Date:   Tue Feb 6 19:34:28 2018 +0200
