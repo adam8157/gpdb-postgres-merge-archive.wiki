@@ -88,11 +88,6 @@ Date:   Wed Feb 7 14:01:02 2018 +0200
     We no longer allow two function parameters to have the same name.
     
     Fix test to not do that.
-commit 8ec14a8c184f72bf213952a668961cc551076b35
-Author: Daniel Gustafsson <dgustafsson@pivotal.io>
-Date:   Thu Feb 1 17:02:53 2018 +0100
-
-    Update mock files to match new explain code
 
 commit 865207722dfdd41055bef39502cf0b5ae5647973
 Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
