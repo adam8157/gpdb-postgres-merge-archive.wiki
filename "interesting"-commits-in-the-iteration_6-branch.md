@@ -12,23 +12,19 @@ Merge up to PostgreSQL 9.0devel, to the point just before Hot Standby
 
 This is the first batch of commits from PostgreSQL 9.0. This takes us almost up to 8.5alpha3, to the point just before the Hot Standby commit. (The development branch was labeled 8.5devel at the time, because it was decided only later in the release cycle, to bump the version number to 9.0.)
 
-Notable upstream changes in this batch: (EXPAND THESE)
+Notable upstream changes in this batch, from a GPDB point of view: (EXPAND THESE)
 
-* join removal
+* EXPLAIN code was heavily refactored in the upstream. You can now specify JSON (or YAML or XML) format output. To make that work with all the GPDB addons and changes to EXPLAIN, cdbexplain.c was moved to src/backend/commands/explain_gp.c, and it is now #included from explain.c. In EXPLAIN ANALYZE, the actual cost and row numbers are now printed on the same line as the estimated costs, like in upstream, instead of the separate lines with "Rows in" and "Rows Out" etc. fields. A lot of the extra GPDB information printed in the text format, is not yet present in the JSON or other formats.
 
-* EXPLAIN refactoring
+* Deferred unique constraints. These work, but if a deferred constraint violation is caught at COMMIT time, the error message is not very nice. To fix that, some work is required in the error handling of errors during distributed commit.
 
-* Deferred unique constraints
+* bytea_output default changed to 'hex'. We had already backported the bytea_output setting, but left the default to 'escape'. It is now changed to 'hex', which caused quite a few changes in expected outputs.
 
-* bytea_output default changed to 'hex'
+* PL/python test files were rearranged. This required moving around quite a few GPDB-added parts, too.
 
-* plpython test rearrangement
+* So-called "flat files", used internally to store information about crucial catalog tables like pg_database and pg_authid, were removed. We had also used a flat file for the GPDB-specific 'pg_auth_time_constraint' catalog, so the code to enforce those time constraints had to be rewritten accordingly, to also not use a flat file. As a result, you no longer get the "WARNING: time constraints added on superuser role" message when you modify the pg_auth_time_constraints table directly DML commands, instead of the normal ALTER ROLE commands. 
 
-* flat file removal
-
-* ModifyTable
-
-* LockRows
+* ModifyTable DML commands are now handled by adding a ModifyTable node on top of the plan. We had quite a few GPDB-specific changes in the ExecInsert/ExecUpdate/ExecDelete code, that was now moved to be part of the ModifyTable implementation. The new ModifyTable node is very similar to the DML node used by ORCA-generated plans. In the future, we should remove the DML node type, and use the normal ModifyTable node in ORCA plans as well. Similarly, locking of rows in FOR SHARE/UPDATE queries, as well as actual UPDATEs, is now handled by the new LockRows node type.
 
 Cherry picked bug fixes:
 
