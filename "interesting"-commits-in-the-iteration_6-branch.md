@@ -75,45 +75,6 @@ Date:   Wed Feb 7 19:06:52 2018 +0200
     hstore, and tests to exercise them. I bet you could reproduce the error
     with any other user-defined datatype with btree and hash opclasses.
 
-commit 865207722dfdd41055bef39502cf0b5ae5647973
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Tue Jan 30 11:26:08 2018 +0200
-
-    Remove the custom_variable_classes parameter.
-    
-    Validating the custom variable classes was causing grief in with the new
-    plpgsql.variable_conflict GUC. If you set that GUC after loading plpgsql
-    in the QD, plpgsql migh still not be loaded in QE processes. If the GUC
-    was changed in the QD, the QD would dispatch the new value to QE processes,
-    which threw an error because the 'plpgsql' custom variable class was not
-    defined.
-    
-    To fix,  cherry-pick upstream commit from 9.2, to remove the GUC and the
-    validation of custom variable classes altogether.
-    
-    Upstream commit:
-    
-    commit 1a00c0ef5368bb7b8ddcb3cf279df36577918ac4
-    Author: Tom Lane <tgl@sss.pgh.pa.us>
-    Date:   Tue Oct 4 12:36:18 2011 -0400
-    
-        Remove the custom_variable_classes parameter.
-    
-        This variable provides only marginal error-prevention capability (since
-        it can only check the prefix of a qualified GUC name), and the consensus
-        is that that isn't worth the amount of hassle that maintaining the setting
-        creates for DBAs.  So, let's just remove it.
-    
-        With this commit, the system will silently accept a value for any qualified
-        GUC name at all, whether it has anything to do with any known extension or
-        not.  (Unqualified names still have to match known built-in settings,
-        though; and you will get a WARNING at extension load time if there's an
-        unrecognized setting with that extension's prefix.)
-    
-        There's still some discussion ongoing about whether to tighten that up and
-        if so how; but if we do come up with a solution, it's not likely to look
-        anything like custom_variable_classes.
-
 commit 23707efa6bc3994a300113f7d069d74625b377ed
 Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
 Date:   Fri Jan 26 19:47:01 2018 +0200
