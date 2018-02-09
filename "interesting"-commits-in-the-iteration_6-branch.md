@@ -20,8 +20,6 @@ Notable upstream changes in this batch, from a GPDB point of view: (EXPAND THESE
 
 * Deferred unique constraints. These work, but if a deferred constraint violation is caught at COMMIT time, the error message is not very nice. To fix that, some work is required in the error handling of errors during distributed commit.
 
-* bytea_output default changed to 'hex'. We had already backported the bytea_output setting, but left the default to 'escape'. It is now changed to 'hex', which caused quite a few changes in expected outputs.
-
 * PL/python test files were rearranged. This required moving around quite a few GPDB-added parts, too.
 
 * So-called "flat files", used internally to store information about crucial catalog tables like pg_database and pg_authid, were removed. We had also used a flat file for the GPDB-specific 'pg_auth_time_constraint' catalog, so the code to enforce those time constraints had to be rewritten accordingly, to also not use a flat file. As a result, you no longer get the "WARNING: time constraints added on superuser role" message when you modify the pg_auth_time_constraints table directly DML commands, instead of the normal ALTER ROLE commands. 
@@ -30,6 +28,11 @@ Notable upstream changes in this batch, from a GPDB point of view: (EXPAND THESE
 
 * ModifyTable DML commands are now handled by adding a ModifyTable node on top of the plan. We had quite a few GPDB-specific changes in the ExecInsert/ExecUpdate/ExecDelete code, that was now moved to be part of the ModifyTable implementation. The new ModifyTable node is very similar to the DML node used by ORCA-generated plans. In the future, we should remove the DML node type, and use the normal ModifyTable node in ORCA plans as well. Similarly, locking of rows in FOR SHARE/UPDATE queries, as well as actual UPDATEs, is now handled by the new LockRows node type.
 
+* bytea_output default changed to 'hex'. We had already backported the bytea_output setting, but left the default to 'escape'. It is now changed to 'hex', which caused quite a few changes in expected outputs.
+
+* Whitespace is now significant in regression test output. This required fixing quite a expected output files. Most of this was done as separate commits before this merge, but there was still plenty left here.
+
+* psql now prints newlines in datums differently. We had already backported the code for the new format from 9.1, along with all the rest of psql code, but now the default is changed to the new format.
 
 This merge also includes cherry-picks of some upstream commits from later in the 9.0 series,
 or from later PostgreSQL versions, to fix bugs that the regression tests happened to hit, or
