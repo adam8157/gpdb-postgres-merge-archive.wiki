@@ -14,7 +14,7 @@ This is the first batch of commits from PostgreSQL 9.0. This takes us almost up 
 
 Notable upstream changes in this batch, from a GPDB point of view: (EXPAND THESE)
 
-* EXPLAIN code was heavily refactored in the upstream. You can now specify JSON (or YAML or XML) format output. To make that work with all the GPDB addons and changes to EXPLAIN, cdbexplain.c was moved to src/backend/commands/explain_gp.c, and it is now #included from explain.c. In EXPLAIN ANALYZE, the actual cost and row numbers are now printed on the same line as the estimated costs, like in upstream, instead of the separate lines with "Rows in" and "Rows Out" etc. fields. A lot of the extra GPDB information printed in the text format, is not yet present in the JSON or other formats.
+* EXPLAIN code was heavily refactored in the upstream. You can now specify JSON (or YAML or XML) format output. To make that work with all the GPDB addons and changes to EXPLAIN, cdbexplain.c was moved to src/backend/commands/explain_gp.c, and it is now #included from explain.c. In EXPLAIN ANALYZE, the actual cost and row numbers are now printed on the same line as the estimated costs, like in upstream, instead of the separate lines with "Rows in" and "Rows Out" etc. fields. A lot of the extra GPDB information printed in the text format, is not yet present in the JSON or other formats. Some GPDB specific information which was previously always printed now requires EXPLAIN (verbose). The work remaining on this refactoring is to convert the GPDB EXPLAIN GUCs to EXPLAIN options, and to ensure that the formats are valid when these options are turned on.
 
 * Deferred unique constraints. These work, but if a deferred constraint violation is caught at COMMIT time, the error message is not very nice. To fix that, some work is required in the error handling of errors during distributed commit.
 
@@ -23,8 +23,6 @@ Notable upstream changes in this batch, from a GPDB point of view: (EXPAND THESE
 * PL/python test files were rearranged. This required moving around quite a few GPDB-added parts, too.
 
 * So-called "flat files", used internally to store information about crucial catalog tables like pg_database and pg_authid, were removed. We had also used a flat file for the GPDB-specific 'pg_auth_time_constraint' catalog, so the code to enforce those time constraints had to be rewritten accordingly, to also not use a flat file. As a result, you no longer get the "WARNING: time constraints added on superuser role" message when you modify the pg_auth_time_constraints table directly DML commands, instead of the normal ALTER ROLE commands. 
-
-* Another side-effect of the "flat file" removal was that the in-shared-memory values for XID wraparound limits, xidWarnLimit and xidStopLimit, are no longer updated at postmaster startup, nor when a database is DROPped or CREATEd. They used to be updated whenever the flat file was updated, but now it's only done at a VACUUM. That required adding additional VACUUM commands to the 'xid_limits' TINC test. It's a bit questionable, whether the behaviour, when a new database is created from 'template0' is appropriate anymore. But refactoring all that is a bigger, and separate, job. (In the upstream, autovacuum takes care of vacuuming template0, and also takes care of updating the in-memory limits soon after postmaster startup.) 
 
 * ModifyTable DML commands are now handled by adding a ModifyTable node on top of the plan. We had quite a few GPDB-specific changes in the ExecInsert/ExecUpdate/ExecDelete code, that was now moved to be part of the ModifyTable implementation. The new ModifyTable node is very similar to the DML node used by ORCA-generated plans. In the future, we should remove the DML node type, and use the normal ModifyTable node in ORCA plans as well. Similarly, locking of rows in FOR SHARE/UPDATE queries, as well as actual UPDATEs, is now handled by the new LockRows node type.
 
@@ -60,6 +58,35 @@ to hit.
 
 
 ```
+commit 1e829326fcfd28ebae7b4920c860bcdfde93237d
+Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
+Date:   Wed Feb 7 23:38:09 2018 +0200
+
+    Fix 'storage' test failure.
+    
+    The proximate cause was that now that the flat files are gone, the XID
+    warn and stop limits, in shared memory, are only updated when VACUUM runs.
+    Previously, they were updated whenever the flat file was rebuilt, which
+    included VACUUM, but also at database startup, and at CREATE DATABASE.
+    
+    The test assumed that the limits in shared memory were set when the test
+    starts, which would not necessarily be true for a freshly started up
+    cluster. Also, after running CREATE DATABASE, it assumed that you would
+    immediately start to see wraparound warnings, if the new database's
+    datfrozenxid was old, but now that only starts to happen after the next
+    VACUUM updates the shared memory variables.
+    
+    Also, the error messages had changed in the upstream. I restored the
+    hint on reaching the stop limit, to suggest lowerign xid_stop_limit GUC
+    again. Since it was a delibarate change in GPDB, to have that hint, let's
+    keep it. (Whether that suggestion with xid_stop_limit is a good idea or
+    not is a different story.)
+    
+    There are a lot of questionable things here. Like never vacuuming
+    template0, and allowing its datfrozenxid to wrap around in the first place.
+    But I'm not going to start fixing that as part of the merge. These changes
+    make the regression test pass again.
+
 commit 586984d5bf25deaf0ab672f77b6b37ca9e12cfdf
 Author: Daniel Gustafsson <dgustafsson@pivotal.io>
 Date:   Wed Feb 7 21:36:37 2018 +0100
