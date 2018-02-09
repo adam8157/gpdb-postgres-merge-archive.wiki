@@ -163,15 +163,6 @@ Date:   Fri Feb 2 21:28:35 2018 +0100
     go to such lengths, so for now lets keep it simple and add a check
     such that it can easily be picked up at least.
 
-commit ba16e83013fc7d687fd01ff4c16bbedb6ffedf12
-Author: Daniel Gustafsson <dgustafsson@pivotal.io>
-Date:   Fri Feb 2 10:18:19 2018 +0100
-
-    Fix external_table test
-    
-    It seems that this should've failed in previous versions too, for
-    hunting for 'missing data in column j' errors..
-
 commit 8ec14a8c184f72bf213952a668961cc551076b35
 Author: Daniel Gustafsson <dgustafsson@pivotal.io>
 Date:   Thu Feb 1 17:02:53 2018 +0100
