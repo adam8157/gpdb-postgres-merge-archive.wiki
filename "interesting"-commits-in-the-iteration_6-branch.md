@@ -30,11 +30,10 @@ Notable upstream changes in this batch, from a GPDB point of view: (EXPAND THESE
 
 * ModifyTable DML commands are now handled by adding a ModifyTable node on top of the plan. We had quite a few GPDB-specific changes in the ExecInsert/ExecUpdate/ExecDelete code, that was now moved to be part of the ModifyTable implementation. The new ModifyTable node is very similar to the DML node used by ORCA-generated plans. In the future, we should remove the DML node type, and use the normal ModifyTable node in ORCA plans as well. Similarly, locking of rows in FOR SHARE/UPDATE queries, as well as actual UPDATEs, is now handled by the new LockRows node type.
 
-Cherry picked bug fixes:
 
-This includes cherry-picks of some upstream commits from later in the 9.0 series,
-or from later PostgreSQL versions, to fix bugs that the regression tests happened
-to hit.
+This merge also includes cherry-picks of some upstream commits from later in the 9.0 series,
+or from later PostgreSQL versions, to fix bugs that the regression tests happened to hit, or
+other issue:
 
 * Update PL/perl tests for multi-dimensional arrays, to match PostgreSQL v10.
   We had backported the feature earlier, so let's keep the tests in sync. Also
@@ -62,35 +61,6 @@ to hit.
 
 
 ```
-commit 1e829326fcfd28ebae7b4920c860bcdfde93237d
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Wed Feb 7 23:38:09 2018 +0200
-
-    Fix 'storage' test failure.
-    
-    The proximate cause was that now that the flat files are gone, the XID
-    warn and stop limits, in shared memory, are only updated when VACUUM runs.
-    Previously, they were updated whenever the flat file was rebuilt, which
-    included VACUUM, but also at database startup, and at CREATE DATABASE.
-    
-    The test assumed that the limits in shared memory were set when the test
-    starts, which would not necessarily be true for a freshly started up
-    cluster. Also, after running CREATE DATABASE, it assumed that you would
-    immediately start to see wraparound warnings, if the new database's
-    datfrozenxid was old, but now that only starts to happen after the next
-    VACUUM updates the shared memory variables.
-    
-    Also, the error messages had changed in the upstream. I restored the
-    hint on reaching the stop limit, to suggest lowerign xid_stop_limit GUC
-    again. Since it was a delibarate change in GPDB, to have that hint, let's
-    keep it. (Whether that suggestion with xid_stop_limit is a good idea or
-    not is a different story.)
-    
-    There are a lot of questionable things here. Like never vacuuming
-    template0, and allowing its datfrozenxid to wrap around in the first place.
-    But I'm not going to start fixing that as part of the merge. These changes
-    make the regression test pass again.
-
 commit 586984d5bf25deaf0ab672f77b6b37ca9e12cfdf
 Author: Daniel Gustafsson <dgustafsson@pivotal.io>
 Date:   Wed Feb 7 21:36:37 2018 +0100
