@@ -2,10 +2,14 @@
 
 ## Resources:
 
-Plan on breakdown into iterations: 
+Plan on breakdown into iterations:
+
 8.4 - https://groups.google.com/a/greenplum.org/d/msg/gpdb-dev/qlTs4J36Xo4/OhGzrZDhCgAJ
+
 9.0 - https://groups.google.com/a/greenplum.org/d/msg/gpdb-dev/WvGUobgpQAI/PGwXfe24AgAJ
+
 9.1 - https://groups.google.com/a/greenplum.org/d/msg/gpdb-dev/vCjRoolJjYk/scGAKhPABgAJ
+
 ...
 
 Spreadsheet that lists all the commits between 8.3 and 9.5:
