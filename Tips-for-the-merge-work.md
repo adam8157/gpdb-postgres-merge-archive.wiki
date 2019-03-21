@@ -4,7 +4,7 @@
 
 - Code/Test conflict resolving: Should be careful.  
 
-- Refactor related code to make future merge easier (e.g. align more with upstream code; try to decouple GP and PG code.). This could be done before, during or after merge. Submit to master if needed.
+- Refactor related code to make future merge easier (e.g. align more with upstream code; try to decouple GP and PG code.). This could be done before, during or after merge. Create a master PR if needed.
 
 - Try to learn about the new features of this iteration in advance. People should think what we should do for those features on gpdb in advance.
 
