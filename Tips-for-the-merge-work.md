@@ -6,11 +6,11 @@
 
 - Refactor related code to make future merge easier (e.g. align more with upstream code; try to decouple GP and PG code.). This could be done before, during or after merge. Create a master PR if needed.
 
-- Try to learn about the new features of this iteration in advance. People should think what we should do for those features on gpdb in advance.
+- Try to learn about the new features of this iteration in advance. People should think about what we should do for those features on gpdb in advance.
 
-- For some unsure fix, ask people to peer review. You can create a PR on merge repo also especially for big change.
+- For some unsure fix, ask people to peer review. You can create a PR on merge repo also especially for big changes.
 
-- Try to peer review even nobody asks.
+- Try to peer review code for others even nobody asks.
 
 - Add FIXME only when needed, and the FIXME should be with details (like a Tracker story).
 
