@@ -1,4 +1,4 @@
-- Do not modify the file *configure* directly. modify *configure.in* and then generate *configure*.
+- Do not modify the file *configure* directly. Modify *configure.in* and then generate *configure*.
 
 - If the change applies to master, create a PR on master to get more feedback.  
 
