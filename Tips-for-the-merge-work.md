@@ -20,11 +20,11 @@
 
 - When debugging an issue, you can check future PG code to see whether there has already a fix.
 
-- We don't PR for most case, but writing meaningful and detailed commit message is still helpful.
+- We don't create PR for most cases, but writing meaningful and detailed commit message is still helpful.
 
 - Merge repo: Do not force-update.
 
-- For issues which are not sure how to fix, post them to gpdb dev mailing list for discussions.
+- For issues which are not sure how to fix, post them to gpdb dev mailing list for discussion.
 
 - Merge from the green master as often as possible, at the very least weekly.
 
