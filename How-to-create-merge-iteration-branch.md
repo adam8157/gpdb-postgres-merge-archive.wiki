@@ -17,19 +17,19 @@ git fetch upstream
 ```
 ### Merging
 
-While merging is straightforward, make sure the merge repo is rebased on top of the current Greenplum
+While merging is straightforward, make sure the merge repository is rebased on top of the current Greenplum
 master to make it easier to push the changes back.
 ```
 git remote add gpdbmaster git@github.com:greenplum-db/gpdb.git
 git fetch gpdbmaster
 git rebase gpdbmaster/master
-git checkout -b iteration_<n>
+git checkout -b iteration_REL<postgres version> // Example: iteration_REL9_5
 git merge -Xpatience <sha1 of commit for iteration>
 ```
 ### Post-merge cleanups
 
-The Greenplum codebase have some rather obvious differences from PostgreSQL, which will cause a set
-of merge conflicts. These can be quickly addressed before pushing the dirty branch, to make it slightly
+The Greenplum codebase has some rather obvious differences from PostgreSQL, which will cause a set
+of merge conflicts. These can be quickly addressed before pushing the dirty branch to make it slightly
 less dirty and easier to work with. To identify, look at the `git status` output for deleted files:
 ```
 $ git status | grep deleted
@@ -47,17 +47,17 @@ deleted by us:   src/interfaces/libpq/.cvsignore
 git merge origin/master
 ```
 
-This creates a merge commit in the iteration branch, and will probably introduce new merge conflicts. You can fix them on the spot if they're not too difficult, or commit the merge conflict markers again and fix later.
+This will create a merge commit in the iteration branch and probably introduce new merge conflicts. You can preferably fix them on the spot if they're not too difficult, or commit the merge conflict markers again and fix them later. Merging from master should preferably not happen until compilation is successful or else you could end up with weird merge conflicts against current merge conflicts.
 
 
 # Squashing the changes, for integrating into the master branch
 
-If `iteration_1` is the iteration branch you're working on:
+If `iteration_REL9_5` is the iteration branch you're working on:
 
 ```
-git checkout origin/master -b iteration_1_rebased
+git checkout origin/master -b iteration_REL9_5_rebased
 git merge <postgres commit id> # This is the PostgreSQL commit ID we're merging with.
-git reset iteration_1 .
+git reset iteration_REL9_5 .
 git checkout .
 git commit # Write a commit message for the merge commit, summarizing the changes.
 ```
@@ -65,7 +65,7 @@ git commit # Write a commit message for the merge commit, summarizing the change
 Push the commit to a forked gpdb repo and then create a PR on Github for review, but finally, you can not depend on the 'squash' or 'rebase' button of the PR to push, instead push the code into gpdb master directly.
 
 ```
-git push gpdbmaster iteration_1_rebased:master
+git push gpdbmaster iteration_REL9_5_rebased:master
 ``` 
 
 Note: it's important that the iteration branch is up-to-date with GPDB master before doing this. Follow the "Updating the Iteration branch with concurrent GPDB changes" instructions to do that.
