@@ -36,5 +36,7 @@ Earlier plans when we used to break down into smaller iterations:
 
 ## Tips & Tricks
 
-* Here's a little perl script that auto-resolves the most trivial merge conflicts: [[resolve-whitespace-diffs.pl]]
+* Here's a little perl script that auto-resolves the most trivial merge conflicts:  
+[[resolve-whitespace-diffs.pl]]
+
 * The upstream sources will be consulted regularly: for example, clone a PostgreSQL tree into a directory named 8.4 and check out `REL8_4_STABLE`, and another one in a 8.3 directory with `REL8_3_STABLE`. That will make it easy to compare versions of files.
