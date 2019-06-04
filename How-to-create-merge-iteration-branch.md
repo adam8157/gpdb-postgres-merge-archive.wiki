@@ -69,3 +69,8 @@ git push gpdbmaster iteration_1_rebased:master
 ``` 
 
 Note: it's important that the iteration branch is up-to-date with GPDB master before doing this. Follow the "Updating the Iteration branch with concurrent GPDB changes" instructions to do that.
+
+# Example
+
+You can check out the 9.5 merge branch creation notes:  
+https://github.com/greenplum-db/gpdb-postgres-merge/wiki/How-the-iteration_REL9_5-branch-was-created
