@@ -1,4 +1,6 @@
-# PostgreSQL merge
+# PostgreSQL Merge
+
+Greenplum's core is Postgres so we need to continuously sync with upstream Postgres. Currently, we are still in CATCHUP mode so our merge process is not solidified. Once in STREAMING, we should see this process be much more easy and possibly automated.
 
 ## What is the definition of done?
 **Spirit is: are we realizing the value of the code that we have merged**
