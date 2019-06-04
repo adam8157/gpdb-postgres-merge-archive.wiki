@@ -43,4 +43,7 @@ Earlier plans when we used to break down into smaller iterations:
 
 * The upstream sources will be consulted regularly: for example, clone a PostgreSQL tree into a directory named 8.4 and check out `REL8_4_STABLE`, and another one in a 8.3 directory with `REL8_3_STABLE`. That will make it easy to compare versions of files.
 
-* When ready for the first set of tests (e.g. src/test/regress/parallel_schedule), initialize the cluster without mirrors so that you can stay focused on test issues instead of replication issues: `WITH_MIRRORS=false make create-demo-cluster`
+* After compilation is green, you'll want to try initializing the master segment before going big with an actual Greenplum cluster. This should be as easy as running the following:  
+`initdb -E UNICODE -D /tmp/demoDataDir-1 --locale=en_US.utf-8 --max_connections=150 --shared_buffers=128000kB --data-checksums`
+* When ready for the first set of tests (e.g. src/test/regress/parallel_schedule), initialize the cluster without mirrors so that you can stay focused on test issues instead of replication issues:  
+`WITH_MIRRORS=false make create-demo-cluster`
