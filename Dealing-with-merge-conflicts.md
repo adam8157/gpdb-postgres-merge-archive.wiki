@@ -216,3 +216,7 @@ The `pg_dump` binary is to a large extent duplicated into `cdb_dump`, a Greenplu
 dump utility. The code in `src/bin/pg_dump/cdb` contains large portions of the `pg_dump`
 code and must be kept in sync with API changes and new objects. While `cdb_dump` is being
 actively replaced, it still needs to be maintained until killed.
+
+## Conflicts against STABLE code (e.g. 9.4_STABLE vs. 9.5)
+
+Some of the code from master may be from a STABLE branch which could result in merge conflicts against the next couple versions due to upstream Postgres backports into STABLE branches. To resolve these issues, it is suggested to find the STABLE commit, the current merge version's commit, and the current merge version's STABLE commit if any (e.g. find 9.4_STABLE commit, 9.5 commit, and 9.5_STABLE commit). Compare the commits and try to take the latest commit (e.g. 9.5_STABLE instead of 9.4_STABLE or 9.5). Usually when there are only two commits to compare (no current merge version STABLE commit), the code has been removed in the current merge version (e.g. 9.4_STABLE code was removed in the development cycle of 9.5) so the code should also removed in our merge iteration branch to keep in sync with upstream Postgres as much as possible.
