@@ -4,7 +4,7 @@ So everything compiles and you are able to bring up a cluster. Now we need to re
 ## Unit Tests
 We have unit tests for our `src/backend/` C code, and also for our Python utility libraries.
 ### CMockery
-We use the CMockery unit test framework to test some of our `src/backend/` C code.  The CMockery framework is located in `src/test/unit` (has a README.txt) and the actual tests are in their respective `src/backend/<module>/test/ directory. You can run all the unit tests by running `make unittest-check` in the top-level Greenplum directory or by going to an individual test directory and running `make check` (you can also run the individual Makefile targets from the test's Makefile).
+We use the CMockery unit test framework to test some of our `src/backend/` C code.  The CMockery framework is located in `src/test/unit` (has a README.txt) and the actual tests are in their respective `src/backend/<module>/test/` directory. You can run all the unit tests by running `make unittest-check` in the top-level Greenplum directory or by going to an individual test directory and running `make check` (you can also run the individual Makefile targets from the test's Makefile).
 
 When the test fails, you'll need to look at the *_test.c file and update accordingly. Sometimes, you will need to utilize the debugger to see what is happening. For example:  
 ```
