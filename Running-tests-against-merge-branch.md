@@ -38,7 +38,7 @@ Run an individual test:
 Run the entire thing:
 make installcheck-good
 ```  
-For initially fixing parallel_schedule failures, I would suggest running without mirrors to avoid any possible replication issues and focus only on the actual test failures.
+For initially fixing parallel_schedule failures, I would suggest running without mirrors to avoid any possible replication issues and focus only on the actual test failures. Also, some tests are dependent on earlier tests so be careful when running individual tests.
 
 ### `src/test/isolation`
 This test directory handles concurrency testing. The tests are written in spec files rather than SQL files. Run the tests by running `make installcheck`. Most of these tests are from upstream Postgres with few from Greenplum. Some new Postgres specs may not work if it involves some kind of UPDATE concurrency (Greenplum takes an ExclusiveLock instead of RowExclusiveLock for UPDATE commands when Global Deadlock Detector is off). For these cases, we have mainly disabled the tests in the isolation_schedule and added a FIXME.
