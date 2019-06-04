@@ -17,11 +17,11 @@
 
 ## Resources:
 
-Some advice on dealing with merge conflicts:  
-[Dealing with merge conflicts](https://github.com/greenplum-db/gpdb-postgres-merge/wiki/Dealing-with-merge-conflicts)
-
 How to create a merge iteration branch and submit to master finally:  
 [How to create merge iteration branch](https://github.com/greenplum-db/gpdb-postgres-merge/wiki/How-to-create-merge-iteration-branch)
+
+Some advice on dealing with merge conflicts:  
+[Dealing with merge conflicts](https://github.com/greenplum-db/gpdb-postgres-merge/wiki/Dealing-with-merge-conflicts)
 
 Check against Greenplum historical repository:  
 Pivotal employees have access to a private repository which has Greenplum's history from GPDB 4.3 and older. Checking the historical records on why something was changed or introduced in Greenplum can be important for certain merge conflicts. For non-Pivotal contributors, please ask in the Greenplum Developers Google Group for help in seeing into Greenplum's past.
