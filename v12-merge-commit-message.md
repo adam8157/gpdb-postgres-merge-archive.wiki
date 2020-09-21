@@ -543,6 +543,8 @@ GPORCA code to create Partition Selectors was also rewritten.
 Access methods, AO_ROW, AO_COLUMN
 =================================
 
+- Developers should refrain from using RelationIsAppendOptimized() and friends and use the newly introduced table AM API as much as possible.
+
 - pg_class.relstorage is gone
 
 - CLUSTER command works on AO tables, thanks to Andrey Borodin (@x4m) for submitting a patch against master and also helping with merging it in iteration branch.  One known issue is pertaining to MVCC: #10262, it has been noted in the documentation.
@@ -565,7 +567,7 @@ Date:   Tue Jun 23 20:40:22 2020 +0300
     we should accept it or not, but that's not the point of this ANALYZE
     test.
 
-
+- [Asim] The following commit can also be skipped in final commit message.  The size calculation logic remains the same, only the implementation differs due to table AM API.
 commit 220fd1aac2f1dd70ab7254f9eeb85bf54cc248fb
 Author: Georgios Kokolatos <gkokolatos@pivotal.io>
 Date:   Wed Jun 17 14:35:11 2020 +0000
@@ -591,31 +593,7 @@ Date:   Wed Jun 17 14:35:11 2020 +0000
 
 - ANALYZE?
 
-commit 69ec1ac9d4e721b1fbb44d3a968db50255fbdc86
-Author: Asim R P <apraveen@pivotal.io>
-Date:   Tue May 5 16:38:01 2020 +0530
-
-    Accommodate multiple relations in appendoptimized DML state
-    
-    The state maintained by appendoptimized access method needs to be able
-    to deal with multiple relations.  E.g. in case of partitioned tables,
-    a single insert statement on the root table may result in tuples being
-    routed to multiple partitions.
-    
-    We have chosen a hash table, keyed by the relation's OID to maintain
-    the DML state (insert, update and delete descriptors).  To reduce the
-    cost of hash lookup per tuple, a reference to the most recently used
-    state is cached.
-    
-    Update to distribution key (split update) is modeled as delete and
-    insert.  The access method interface sees this as an update operation.
-    We have to create the state necessary for performing insert as well as
-    delete in case of an update operation, because the access method
-    cannot tell the difference between a normal update and a split update.
-    Consequently, we had to expose the insert descriptor that is part of
-    update descriptor.
-    
-    Co-authored-by: Georgios Kokolatos <gkokolatos@pivotal.io>
+- Table AM interface does not provide a way to maintain state needed by insert/update/delete operations on AO tables.  Greenplum specific logic was implemented to accommodate the state, leading to some diff with upstream.  The plan is to propose enhancements to the table AM API in upstream so as to minimize this diff in future.
 
 
 What github issues were perhaps fixed? I think there were some related
