@@ -99,13 +99,22 @@ Partitioning features that were removed or substantially changed
 - Partitioned tables have no access method. They used to be heap or AO
   or AOCO, even though they contained no data, but not anymore.
 
+- A "partition template" is created if you use the legacy CREATE
+  TABLE with SUBPARTITION TEMPLATE syntax. The partition template
+  is used if you add a partition with ALTER TABLE ADD PARTITION, but
+  not with the upstream CREATE TABLE PARTITION OF syntax. The templates
+  are stored in the new gp_partition_template catalog (previously, in
+  pg_partition_rule). Partition templates are not currently dumped
+  by pg_dump, so they will be lost on dump & restore or pg_upgrade.
+
 Other notable partioning changes
 --------------------------------
 
-- pg_dump always uses the upstream syntax now. That fixes a lot of the issues
-  we've had with dump & restore of complex partitioning cases. See github
-  issues #2647, #2648, #3598, #5003, #6455. (I haven't verified that all of
-  those issues are really fixed by this, but they should be).
+- pg_dump always uses the upstream syntax now. That fixes a lot of the
+  issues we've had with dump & restore of complex partitioning
+  cases. See github issues #2647, #2648, #3598, #5003, #6455. (I
+  haven't verified that all of those issues are really fixed by this,
+  but they should be).
 
 - In PostgreSQL, GRANT/REVOKE on a partitioned table only affects the
   partitioned table itself, not the partitions. Permission on the
@@ -165,52 +174,6 @@ Other notable partioning changes
   since we rely on upstream code.
 
 - Removed a lot of NOTICEs when partitions are created or dropped.
-
-
-- how do templates work now?
-
-commit 9f89426cd939af14cfa038cbe6d711c0b29fbba9
-Author: Ashwin Agrawal <aashwin@vmware.com>
-Date:   Mon Jul 13 23:55:14 2020 -0700
-
-    Partition test EVERY clause related accept behavior
-    
-    Rounding of EVERY clause argument similar to START/FROM and END/TO
-    seems fine behavior. So, modify the test and answer file to reflect
-    this change is behavior and okay to be lenient is this respect.
-    
-    Co-authored-by: Alexandra Wang <walexandra@vmware.com>
-
-commit be0edb898a2e7653fb42781f21851878f0f97576
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Thu Jun 25 19:56:33 2020 +0300
-
-    A "point hole" between partitions is now allowed, fix test.
-    
-    I don't understand why it was not allowed before. But I see no reason
-    to not allow it now.
-
-
-commit f31ceca3f5eb17740ae4314621d725a815fe9371
-Author: Ashwin Agrawal <aashwin@vmware.com>
-Date:   Tue Jun 9 11:38:22 2020 -0700
-
-    Store sub-partition template in catalog
-    
-    New catalog table gp_partition_template now stores the sub-partition
-    template, if specified during CREATE TABLE. This table directly stores
-    the top parent's relid, partition level and serialized version of
-    `GpPartitionDefinition` node corresponding to template for each level
-    of partition specified. That's easiest and most convenient, given it
-    includes all the information needed for template like encoding
-    clauses, with options, tablespace,.... CREATE TABLE is only writer of
-    this template table.
-    
-    ADD PARTITION is only reader for this template table and uses it to
-    create new partitions.
-    
-    Entry from gp_partition_template is removed when partition table is
-    deleted.
 
 
 Partition Selectors
@@ -340,10 +303,10 @@ Other changes
   renamed to 'pg_wal' and 'pg_xact', respectively, but external tools
   shouldn't be peeking into those directories directly)
 
-- JIT compilation, introduced in PostgreSQL v11, works. We haven't done
-  anything extra for JIT compilation of GPDB-specific code, but everything that
-  evaluates expressions benefits from the upstream JIT support, also in
-  GPDB-specific node types.
+- JIT compilation, introduced in PostgreSQL v11, works. We haven't
+  done anything extra for JIT compilation of GPDB-specific code, but
+  everything that evaluates expressions benefits from the upstream JIT
+  support, also in GPDB-specific node types.
 
 - Hash indexes are enabled now. We had disabled them completely in
   GPDB, because they were not WAL-logged. Since PostgreSQL v10 they
@@ -386,9 +349,6 @@ Other changes
   As a result, the nodeAgg.c code is more similar to the v13 version
   than v12.
   TODO: backpatch any followup commits from REL_13_STABLE
-
-- TODO: createlang and droplang binaries were removed in PostgreSQL
-  v10. Update GPDB docs.
 
 - Parallelism is still disabled in GPDB. That includes the new
   parallel CREATE INDEX code.
@@ -530,7 +490,7 @@ Source code and test changes
   are dispatched.
 
 - Upstream isolation tests (src/test/isolation) are now run in utility
-  mode.  Instead of disabling or heavily modifying isolation upstream
+  mode. Instead of disabling or heavily modifying isolation upstream
   test better to run them in utility mode (kind of single node
   postgres) and get the code coverage. Still doesn't test GPDB
   clustered behavior. Need to enhance the framework for it to
