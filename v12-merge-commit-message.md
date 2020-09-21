@@ -33,9 +33,9 @@ Planner changes
   https://github.com/greenplum-db/gpdb/issues/1349. This merge doesn't change
   that.
 
-- Partitionwise joins were and aggregates were introduced in PostgreSQL v11.
-  They work in GPDB too. The main benefit from partition aggregates is that
-  if a partition hierarchy contains a foreign table, the aggregation can be
+- Partitionwise joins and aggregates were introduced in PostgreSQL v11.
+  They work in GPDB too. The main benefit of partitionwise aggregation is that
+  if the partition hierarchy contains a foreign table, the aggregation can be
   pushed down to the foreign server.
 
 - GROUPING SETS can now be implemented by hashing, or a mix of hashing and
@@ -187,16 +187,14 @@ Other changes
     successfull completion of gpstart, distributed transaction can be
     made.
 
-
 - If a client tries to connect while DTM recovery in-progress, you now get
   an error. Client connections used to wait for dtx recovery process to complete
-    distributed transaction recovery. Depending on situation this waiting
-    could be infinite. To avoid hung connections though in certain
-    situation where dtx recovery can't complete the distributed
-    transactions, better to error out and let client retry in this
-    situation similar to local crash recovery situation.
-    
-    (Discussion: https://groups.google.com/a/greenplum.org/d/msg/gpdb-dev/dgU9il8l24A/NTAz2cl5BQAJ)
+  distributed transaction recovery. Depending on situation this waiting
+  could be infinite. To avoid hung connections though in certain
+  situation where dtx recovery can't complete the distributed
+  transactions, better to error out and let client retry in this
+  situation similar to local crash recovery situation.
+  (Discussion: https://groups.google.com/a/greenplum.org/d/msg/gpdb-dev/dgU9il8l24A/NTAz2cl5BQAJ)
 
 
 
@@ -222,18 +220,18 @@ Source code changes
   is between the two, we could possibly get rid of the GPDB test suite now,
   but for now, keep them both.
 
-- Support for passing around MemTuples in TupleTableSlots is gone. MemTuple
-  is still the native format of AO (row) tables, but will be converted to
-  virtual tuple slots. MemTuple is no longer used as the on-wire format in
-  Motions, nor as the on-disk format for temp files when sorting; we now
-  use upstream MinimalTuple for those.
+- Support for passing around MemTuples in TupleTableSlots was removed. MemTuple
+  is still the native format of AO (row) tables, but is deformed and stored in
+  a virtual tuple slot as soon as it's read from disk. MemTuple is no longer
+  used as the on-wire format in Motions either, nor as the on-disk format for
+  temp files when sorting; we now use upstream MinimalTuple for those.
 
 - HeapTuple->t_tableOid has been resurrected. We had removed it in previous
   GPDB versions for performance reasons, I don't believe that the overhead
   is really noticeable, at least not in recent PostgreSQL versions.
 
 - The pg_rewind regression tests were previously implemented in GPDB as
-  a shell script. It awas done that way when we backported the upstream
+  a shell script. It was done that way when we backported the upstream
   tests but didn't have the TAP test framework yet. Now we do, so replace the
   shell implementation with the upstream TAP tests.
 
@@ -250,20 +248,11 @@ Source code changes
   are dispatched.
 
 - Upstream isolation tests (src/test/isolation) are now run in utility mode.
-
-    Instead of disabling or heavily modifying isolation upstream test
-    better to run them in utility mode (kind of single node postgres) and
-    get the code coverage. Still doesn't test GPDB clustered
-    behavior. Need to enhance the framework for it to understand locking
-    across segments and also work with global deadlock detector.
-    
-    Getting back the expected file for drop-index-concurrently-1 from
-    upstream. Enabling some of recently disabled test. Didn't look into
-    which other previously disabled test can be enabled. Will do as follow
-    action in some other commit.
-    
-    This at least gets isolation test green for merge branch now.
-
+  Instead of disabling or heavily modifying isolation upstream test
+  better to run them in utility mode (kind of single node postgres) and
+  get the code coverage. Still doesn't test GPDB clustered
+  behavior. Need to enhance the framework for it to understand locking
+  across segments and also work with global deadlock detector.
 
 
 Partitioning
@@ -294,29 +283,46 @@ in the parse analysis phase.
 
 - pg_dump will use the upstream syntax now.
 
+- FOR (RANK (1)) addressing no longer supported
 
 - PARTITION BY is now accepted on both sides of DISTRIBUTED BY
 
 - START/END/EVERY is converted in the parser to upstream primitives
 
-- partition names vs table names. Might differ
+- PostgreSQL range partitions don't support START EXCLUSIVE or END INCLUSIVE.
+  The start boundary is always inclusive and end exclusive. To support the old
+  syntax, we convert EXCLUSIVE to INCLUSIVE by doing "+ 1 " on the boundary
+  value. That only works for datatypes that have a suitable "+" operator.
 
-- pg_partition_def() is gone. old catalogs are done. What to use in
-  queries to replace them? pg_partitions no more exists, use pg_partition_tree() instead.
+- Unlogged tables are now allowed with regular tables in partition hierarchy.
+  Temporary and permanent tables still cannot be mixed.
 
-- Partitioned tables have no access method. They used to be heap or AO or AOCO too, even
-  though they contain no data.
+- Unlike PostgreSQL, we allow COPY TO on a partitioned table. That worked
+  in GPDB before, so we needed to not break it. Re-implement it by automatically
+  transforming the "COPY <table> TO ..." command to "COPY (SELECT * FROM <table>)
+  TO ...". The hint in the upstream error message suggests doing that,
+  but we now do it automatically. There is already code to do that
+  transformation, for COPY TO when Row-Level Security is enabled, so
+  this was a one line change.
 
-- Triggers? changed behavior I think. See 'triggers_gp' test.
+- REINDEX TABLE on a partitioned table recurses to the partitions, and reindexes
+  all indexes on all partitions. This is different from upstream, where REINDEX
+  TABLE on a partitioned emits a warnings and does nothing. It is the same
+  behavior as on previous versions of GPDB.
 
-- how do templates work now?
+- REINDEX INDEX on a partitioned index is a no-op, as a partitioned table doesn't
+  contain any data. In PostgreSQL, it throws an error, but we have allowed it
+  historically in GPDB.
 
--     Partition conditions are no longer represented as CHECK constraints.
+- In PostgreSQL, GRANT/REVOKE on a partitioned table only affects the partitioned
+  table itself, not the partitions. Permission on the partitioned table is enough
+  to query the partitioned table and all its children, but it makes a difference
+  if you query the partition directly, or if the partition is detached. We kept
+  the old GPDB behavior where GRANT/REVOKE recurses on the child partitions.
+  (There is no ONLY syntax on GRANT/REVOKE that could be used to control it.)
 
-
--    Moving row to another partition with UPDATE is now supported.
-
-- error messages are different in many cases
+- Similarly, when you create a new partition with CREATE TABLE PARTITION OF, the
+  permissions of the new parent table are copied to the new partition.
 
 - Inserting into an intermediate partition is now allowed. The row will
   be routed to the correct partition, like in PostgreSQL. It used to be
@@ -324,71 +330,6 @@ in the parse analysis phase.
 
 - Removed a lot of NOTICEs when partitions are created or dropped.
 
-
-commit 190a695d929f538299a1459a3f12d70af9e8fbb7
-Author: Ashwin Agrawal <aashwin@vmware.com>
-Date:   Mon Jul 13 22:17:18 2020 -0700
-
-    GRANT and REVOKE recurse to child partitions
-    
-    GPDB recurses to child partitions for GRANT and REVOKE. Upstream
-    doesn't but keeping behavior same as previous releases of GPDB here
-    seems better.
-    
-    Ideally, ONLY syntax need to be added to GRANT and REVOKE to provide
-    best of both worlds to users.
-    
-    Co-authored-by: Alexandra Wang <walexandra@vmware.com>
-
-commit b7e4d4a710f456b377c4010dee08adf9c0298f09
-Author: Ashwin Agrawal <aashwin@vmware.com>
-Date:   Mon Jul 13 22:15:27 2020 -0700
-
-    Child partition inherits parent permissions
-    
-    GPDB add partition inherited parent's permission. So, keeping the same
-    semantic now child tables always inherit parents permission in
-    partition hierarchy.
-    
-    Co-authored-by: Alexandra Wang <walexandra@vmware.com>
-
-commit 9f89426cd939af14cfa038cbe6d711c0b29fbba9
-Author: Ashwin Agrawal <aashwin@vmware.com>
-Date:   Mon Jul 13 23:55:14 2020 -0700
-
-    Partition test EVERY clause related accept behavior
-    
-    Rounding of EVERY clause argument similar to START/FROM and END/TO
-    seems fine behavior. So, modify the test and answer file to reflect
-    this change is behavior and okay to be lenient is this respect.
-    
-    Co-authored-by: Alexandra Wang <walexandra@vmware.com>
-
-
-commit 09c05c05c7b8a8d6a3b9517b704bca974391ce4d
-Author: Ashwin Agrawal <aagrawal@pivotal.io>
-Date:   Fri May 15 11:11:18 2020 -0700
-
-    Unlogged tables are allowed with regular tables in partition hierarchy
-    
-    Upstream allows to mix unlogged and logged tables in partition
-    table. Temperory and permanent tables are not allowed to be mixed. So,
-    lets follow the same restrictions in GPDB.
-
-
-commit 43883a1bd3026867351fd0651c4c3f8bca45b42d
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Tue Jun 9 00:52:38 2020 +0300
-
-    Fix a few issues with COPY TO/FROM partitioned tables.
-    
-    1. Allow COPY TO on a partitioned table. It throws an error in upstream,
-       but GPDB has allowed it. Re-implement it by automatically transforming
-       the "COPY <table> TO ..." command to "COPY (SELECT * FROM <table>)
-       TO ...". The hint in the upstream error message suggests doing that,
-       but we now do it automatically. There is already code to do that
-       transformation, for COPY TO when Row-Level Security is enabled, so
-       this is a one line change.
 
 
 commit b23036066df7d4851855402c0dbed245c1e63f3b
@@ -412,12 +353,39 @@ Date:   Fri Jun 5 21:03:32 2020 -0700
     canonicalization operates "+1". The "1" is currently hardcoded as an
     A_Const of type Integer which is not ideal, A FIXME is added for the
     future.
-    
-    Note that we for now are not planning to support exclusive START, but if
-    we want to support that in the future, the same canonicalization
-    function can be used.
 
-- START EXCLUSIVE was re-implementd later
+
+- partition names vs table names. Might differ
+
+- pg_partition_def() is gone. old catalogs are done. What to use in
+  queries to replace them? pg_partitions no more exists, use pg_partition_tree() instead.
+
+- Partitioned tables have no access method. They used to be heap or AO or AOCO too, even
+  though they contain no data.
+
+- Triggers? changed behavior I think. See 'triggers_gp' test.
+
+- how do templates work now?
+
+-     Partition conditions are no longer represented as CHECK constraints.
+
+
+-    Moving row to another partition with UPDATE is now supported.
+
+- error messages are different in many cases
+
+
+commit 9f89426cd939af14cfa038cbe6d711c0b29fbba9
+Author: Ashwin Agrawal <aashwin@vmware.com>
+Date:   Mon Jul 13 23:55:14 2020 -0700
+
+    Partition test EVERY clause related accept behavior
+    
+    Rounding of EVERY clause argument similar to START/FROM and END/TO
+    seems fine behavior. So, modify the test and answer file to reflect
+    this change is behavior and okay to be lenient is this respect.
+    
+    Co-authored-by: Alexandra Wang <walexandra@vmware.com>
 
 commit be0edb898a2e7653fb42781f21851878f0f97576
 Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
@@ -427,41 +395,6 @@ Date:   Thu Jun 25 19:56:33 2020 +0300
     
     I don't understand why it was not allowed before. But I see no reason
     to not allow it now.
-:
-- FOR (RANK (1)) addressing no longer supported
-
-
-commit c4ab5cb1d313ecdcd53b74c4e8f650fc6bb56b29
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Tue Jun 9 21:15:50 2020 +0300
-
-    Adjust output: REINDEX is a no-op on partitioned indexes now.
-    
-    Partitioned tables have no data. No point in rebuilding partitioned
-    indexes ever, so we don't.
-
-commit 6d63a669d5248806fe0240c74902e37cf60f8303
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Tue Jun 9 21:07:41 2020 +0300
-
-    Re-implement REINDEX TABLE on a partitioned table.
-    
-    It recurses to the partitions now, like it has done in Greenplum
-    historically.
-
-commit d9bc0394b5b6be1d6f18aed77e1bcd9ce1e7be71
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Tue Jun 9 19:16:50 2020 +0300
-
-    Remove uninteresting tests that used REINDEX on partitioned table.
-    
-    REINDEX on a partitioned table is no longer supported. Even on master, it
-    didn't do anything interesting, as it didn't recurse to reindex the
-    corresponding indexes on partitions, and the root table contains no data.
-    
-    Hence, I don't think these tests ever made much sense. Also, the tests
-    create a gist index, but the test queries won't use the index.
-
 
 
 commit f31ceca3f5eb17740ae4314621d725a815fe9371
@@ -485,157 +418,77 @@ Date:   Tue Jun 9 11:38:22 2020 -0700
     Entry from gp_partition_template is removed when partition table is
     deleted.
 
-commit 5acf27055ba0833565e74508657a45b984412c50
-Author: Ashwin Agrawal <aashwin@vmware.com>
-Date:   Mon Jun 22 17:52:00 2020 -0700
-
-    Modify alter_table upstream test
-    
-    In GPDB ALTER TABLE RENAME cascades down to child partition, hence
-    comment out the rename of child partition from this upstream test. As
-    it fails to find the child table with original name.
-
-
-
-commit 03bbd11043f4774afb30f60ab5f10eb6b7c34aa9
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Wed Jun 3 17:30:43 2020 +0300
-
-    Privileges on partitions work slightly differently now, fix test.
-    
-    NOTE: This would be good to mention in the docs. GRANT/REVOKE on a
-    partitioned table doesn't recurse anymore, so GRANTing privilege on the
-    "root partition" doesn't allow you to query individual partitions by
-    name anymore.
-
-or did we hack that later?
-
 
 Partition Selectors
 -------------------
 
-GPDB-specific Partition Selector node are still created, for partition
+GPDB-specific Partition Selector nodes are still created, for partition
 pruning on joins, but the planner code to create them was largely rewritten,
-to leverage the upstream partition pruning code as much as possible. The
-GPORCA code to create Partition Selectors was also rewritten.
-    
-    - In executor, Partition Selectors now use the upstream partition pruning
-      infrastructure to compute which partitions can contain tuples that pass
-      the join qual. The partitions are recorded in a Bitmapset, like the
-      upstream partition pruning code does, and the Bitmapset is passed from
-      the PartitionSelector to the Append node using a special executor Param.
-      The old hash table that contained the partition OIDs is gone, as is the
-      PartSelected expression. The Append node now directly skips the pruned
-      partitions
-    
-    - In planner, use the upstream code to construct the PartitionPruneInfo
-      steps to do the pruning. Thanks to this, join pruning now also works
-      for quals with <, > operators, and for tables partitioned on expressions
-      rather than plain columns.
-    
-    - In planner, refactor where the decision to do join pruning is made. It's
-      now decided in create_append_plan(), where run-time pruning is decided,
-      too. To pass the partition pruning info to the Partition Selector above
-      the Append, maintain a stack of joins that are candidates for Partition
-      Selectors as we recurse in create_plan().
+to leverage the upstream partition pruning code as much as possible:
+
+- In executor, Partition Selectors now use the upstream partition pruning
+  infrastructure to compute which partitions can contain tuples that pass
+  the join qual. The partitions are recorded in a Bitmapset, like the
+  upstream partition pruning code does, and the Bitmapset is passed from
+  the PartitionSelector to the Append node using a special executor Param.
+  The old hash table that contained the partition OIDs is gone, as is the
+  PartSelected expression. The Append node now directly skips the pruned
+  partitions
+
+- In planner, use the upstream code to construct the PartitionPruneInfo
+  steps to do the pruning. Thanks to this, join pruning now also works
+  for quals with <, > operators, and for tables partitioned on expressions
+  rather than plain columns.
+
+- In planner, refactor where the decision to do join pruning is made. It's
+  now decided in create_append_plan(), where run-time pruning is decided,
+  too. To pass the partition pruning info to the Partition Selector above
+  the Append, maintain a stack of joins that are candidates for Partition
+  Selectors as we recurse in create_plan().
 
 
-Access methods, AO, AOCO
-========================
+ORCA only supports very simple static partition pruning currently, and falls
+back for most cases involving partitioned tables. Work is scheduled to
+re-integrate more partitioning support later.
 
-- pg_class.relstorage is gone
+
+Append-optimized and AOCO tables and the new Table AM API
+=========================================================
+
+PostgreSQL v12 introduced a new API for table access methods that allows replacing
+the usual heap storage with something else. The AO and AOCO table code was
+refactored to sit behind the new API. There are now two extra table AMs in
+GPDB in addition to the 'heap': 'ao_row' and 'ao_column'. The old syntax,
+"WITH (appendonly=true)", is now mapped to "CREATE TABLE ... USING ao_row",
+and similarly for column-orinted AOCO tables.
+
+The 'appendonly' and 'orientation' are no longer accepted in the
+'gp_default_storage_options' GUC. Its interactions with
+'default_table_access_method' and options given in the DDL command became
+too unwieldy, so it was deemed better to stop supportin git.  You can use the
+upstream 'default_table_access_method' GUC instead.
+
+There are some other small differences in what table options are accepted, where
+the old behavior was too difficult to maintain. For example, 'compresslevel' and
+'compresstype' options are no longer accepted on AO row-oriented tables. It used
+to be accepted, but had no effect, except if it was a partitioned table and some
+partitions were column-oriented.
+
+Table inheritance is now allowed for AOCO tables. It was previously disallowed
+for no discernible reason, and it seems to just work now.
+
+The table AM API doesn't cover all the places where we had had to modify upstream
+code previously. There are still some RelationIsAppendOptimized() calls sprinkled
+in the backend code, but much fewer than before. One big difference is that
+updates to AO tables need a call to appendonly_dml_init() or aoco_dml_init() to
+be called before modifying the table, and appendonly_dml_finish() or
+aoco_dml_finish() afterwards.
+
+The access method is now represented in the catalogs like in upstream, in
+the pg_class.relam field. The old GPDB-specific pg_class.relstorage column has
+been removed.
+
 
 - CLUSTER on AO status? Mention Andrey as author.
 
-- Table inheritance is now allowed for AOCO tables. It was previously disallowed
-  for no discernible reason, and it seems to just work now.
-
-commit bff4b720ae4a5858ffbbbaafa33138604a27ca22
-Author: Asim R P <pasim@vmware.com>
-Date:   Tue Jul 28 19:47:11 2020 +0530
-
-    Rename AO access methods to ao_row and ao_column
-    
-    The names were chosen as per the discussion:
-    https://groups.google.com/a/greenplum.org/d/msg/gpdb-users/aFaK11uftl8/WShRL7OyAgAJ
-    
-    We have verified the tests under regress and isolation2 locally.  If
-    there are any other failures, let the CI identify them.
-    
-    Co-authored-by: Georgios Kokolatos <gkokolatos@pivotal.io>
-
-
-commit 866e6a9cd35a8e5bfb8340015f4fa1d5d07074b6
-Author: Heikki Linnakangas <hlinnakangas@pivotal.io>
-Date:   Tue Jun 23 20:40:22 2020 +0300
-
-    Don't try to use compresslevel/compresstype options on AO row table.
-    
-    You get an error now. We used to accept it, but no more. I'm not sure if
-    we should accept it or not, but that's not the point of this ANALYZE
-    test.
-
-commit 220fd1aac2f1dd70ab7254f9eeb85bf54cc248fb
-Author: Georgios Kokolatos <gkokolatos@pivotal.io>
-Date:   Wed Jun 17 14:35:11 2020 +0000
-
-    Use tableam api for relation size on AO/AOCO and general cleanup
-    
-    This commit implements aoco_relation_size() and tries to use it where possible.
-    The tableam api interface does not give any option to switch over compressed or
-    uncompressed size. A study of the call sites revieled that the compressed site
-    is always desired, so that is what is implemented.
-    
-    The logic is moved over from GetAOCSTotalBytes and is the equivelant for AO
-    relations, which copied GetAOTotalBytes. These two functions then became
-    obsolete and removed in favour of the tablam methods.
-    
-    Along with it, RelationGuessNumberOfBlocks() has been removed in favour of
-    RelationGetNumberOfBlocks() from upstream. The upstream version recognised that
-    custom access methods might not use BLCKSZ wide fixed size block and implements
-    an approximation that was almost exact to Greenplum's.
-    
-    Further cleanups on that front to follow.
-
-
-default_table_access_method
-
 - ANALYZE?
-
-commit 69ec1ac9d4e721b1fbb44d3a968db50255fbdc86
-Author: Asim R P <apraveen@pivotal.io>
-Date:   Tue May 5 16:38:01 2020 +0530
-
-    Accommodate multiple relations in appendoptimized DML state
-    
-    The state maintained by appendoptimized access method needs to be able
-    to deal with multiple relations.  E.g. in case of partitioned tables,
-    a single insert statement on the root table may result in tuples being
-    routed to multiple partitions.
-    
-    We have chosen a hash table, keyed by the relation's OID to maintain
-    the DML state (insert, update and delete descriptors).  To reduce the
-    cost of hash lookup per tuple, a reference to the most recently used
-    state is cached.
-    
-    Update to distribution key (split update) is modeled as delete and
-    insert.  The access method interface sees this as an update operation.
-    We have to create the state necessary for performing insert as well as
-    delete in case of an update operation, because the access method
-    cannot tell the difference between a normal update and a split update.
-    Consequently, we had to expose the insert descriptor that is part of
-    update descriptor.
-    
-    Co-authored-by: Georgios Kokolatos <gkokolatos@pivotal.io>
-
-
-What github issues were perhaps fixed? I think there were some related
-to grouping sets maybe?
-
-
-OPEN ISSUES
-===========
-
-
-random_page_cost was changed to 4 in master too. There are some tests that
-set it explicitly. Remove the unnecessary settings.
