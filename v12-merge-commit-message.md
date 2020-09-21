@@ -243,7 +243,8 @@ much as possible:
   create_plan().
 
 ORCA only supports very simple static partition pruning currently, and
-falls back for most cases involving partitioned tables. Work is
+falls back for most cases involving partitioned tables. FIXME comments
+are added to the code and/or tests where that happens now, and work is
 scheduled to re-integrate more partitioning support later.
 
 
@@ -572,4 +573,3 @@ Co-authored-by: Zhenghua Lyu <kainwen@gmail.com>
 OPEN ITEMS
 
 - Is log_line_prefix resurrected? (a3dd474470f35f87a69c11d8e292923389813cf8)
-
