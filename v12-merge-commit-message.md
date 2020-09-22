@@ -77,12 +77,12 @@ Partitioning features that were removed or substantially changed
   used partition name working as much as possible, they now search for
   a partition with a rel name that's constructed using the same rules
   that the legacy CREATE TABLE syntax comaptibility layer uses. So it
-  mostly works, assuming you use consistently use the legacy
-  syntax. It is recommended to convert new applications to the new
-  upstream syntax, however, to avoid ambiguity. The rules for forming
-  relation names for partitions using the legacy CREATE TABLE syntax
-  are mostly the same as in earlier GPDB versions, but necessarily
-  exactly the same in all cases.
+  mostly works, assuming you consistently use the legacy syntax. It is
+  recommended to convert new applications to the new upstream syntax,
+  however, to avoid ambiguity. The rules for forming relation names
+  for partitions using the legacy CREATE TABLE syntax are mostly the
+  same as in earlier GPDB versions, but not necessarily exactly the
+  same in all cases.
 
 - The old partitioning-related catalog tables, pg_partition and
   pg_partition_rule are gone, as well as the pg_partition_def()
@@ -104,8 +104,10 @@ Partitioning features that were removed or substantially changed
   is used if you add a partition with ALTER TABLE ADD PARTITION, but
   not with the upstream CREATE TABLE PARTITION OF syntax. The templates
   are stored in the new gp_partition_template catalog (previously, in
-  pg_partition_rule). Partition templates are not currently dumped
-  by pg_dump, so they will be lost on dump & restore or pg_upgrade.
+  pg_partition_rule). The representation stored in catalog is the "raw"
+  parser output, before resolving type names etc. Partition templates are
+  not currently dumped by pg_dump, so they will be lost on dump & restore
+  or pg_upgrade.
 
 Other notable partioning changes
 --------------------------------
@@ -150,7 +152,7 @@ Other notable partioning changes
 
 - REINDEX TABLE on a partitioned table recurses to the partitions, and
   reindexes all indexes on all partitions. This is different from
-  upstream, where REINDEX TABLE on a partitioned emits a warnings and
+  upstream, where REINDEX TABLE on a partitioned emits a warning and
   does nothing. But it is the same behavior as on previous versions of
   GPDB.
 
@@ -174,7 +176,6 @@ Other notable partioning changes
   since we rely on upstream code.
 
 - Removed a lot of NOTICEs when partitions are created or dropped.
-
 
 Partition Selectors
 -------------------
@@ -211,8 +212,8 @@ are added to the code and/or tests where that happens now, and work is
 scheduled to re-integrate more partitioning support later.
 
 
-Append-optimized and AOCO tables and the new Table AM API
-=========================================================
+Append-optimized tables and the new Table AM API
+================================================
 
 PostgreSQL v12 introduced a new API for table access methods that
 allows replacing the usual heap storage with something else. The AO
@@ -225,15 +226,15 @@ column-orinted AOCO tables.
 The 'appendonly' and 'orientation' options are no longer accepted in
 the 'gp_default_storage_options' GUC. Its interactions with
 'default_table_access_method' and options given in the DDL command
-became too unwieldy, so it was deemed better to stop supportin git.
+became too unwieldy, so it was deemed better to stop supporting it.
 You can use the upstream 'default_table_access_method' GUC instead.
 
 There are some other small differences in what table options are
-accepted, where the old behavior was too difficult to maintain. For
-example, 'compresslevel' and 'compresstype' options are no longer
-accepted on AO row-oriented tables. It used to be accepted, but had no
-effect, except if it was a partitioned table and some partitions were
-column-oriented.
+accepted in what contexts, where the old behavior was too difficult to
+maintain exactly. For example, if you specify 'compresslevel' and
+'compresstype' in the CREATE TABLE WITH clause, but some of the
+partitions use heap storage, you now get an error. It used to be
+accepted, but the options only affected the AO partitions.
 
 Table inheritance is now allowed for AOCO tables. It was previously
 disallowed for no discernible reason, and it seems to just work now.
@@ -347,8 +348,8 @@ Other changes
     f12207ca4e Logical Tape Set: use min heap for freelist.
 
   As a result, the nodeAgg.c code is more similar to the v13 version
-  than v12.
-  TODO: backpatch any followup commits from REL_13_STABLE
+  than v12. TODO: backpatch any followup commits from REL_13_STABLE
+  before release.
 
 - Parallelism is still disabled in GPDB. That includes the new
   parallel CREATE INDEX code.
@@ -397,14 +398,15 @@ Other changes
   functionality here.
 
 - pg_basebackup got a feature to verify checksums, but that has been
-  disabled in the wrapper python scripts. So checksums are verified by
-  the management utilities that use pg_basebackup under the hood
-  (gpexpand, gpinitstandby, gpconfigurenewsegment. Likewise, tests
-  that use pg_basebackup were modified with the --no-verify-checkums
-  flag. The reason for this is that the checksum verification is
-  broken for AO/AOCO tables, which don't have page checksum like other
-  relations do, and pg_basebackup cannot distinguish them. We ought to
-  fix this somehow, but for now it's a FIXME.
+  disabled in the wrapper python scripts. So checksums are not
+  verified by the management utilities that use pg_basebackup under
+  the hood (gpexpand, gpinitstandby, gpconfigurenewsegment). Likewise,
+  tests that use pg_basebackup were modified with the
+  --no-verify-checkums flag. The reason for this is that the checksum
+  verification is broken for AO/AOCO tables, which don't have page
+  checksum like other relations do, and pg_basebackup cannot
+  distinguish them. We ought to fix this somehow, but for now it's a
+  FIXME.
 
 - pg_ctl -w now waits for distributed transaction recovery.
 
@@ -414,10 +416,10 @@ Other changes
 
   Adding new state "dtmready" to be recorded in PID file to mark
   distributed transaction recovery completion. When dtx background
-  worker exits successfully, postmaster writes this state to file.
-  pg_ctl waits for this "dtmready" state instead of "ready" state is
-  tarting master in distribted mode which is conveyed using "-E"
-  postmaster options.
+  worker finishes distributed transaction recovery, postmaster writes
+  this state to file. pg_ctl waits for this "dtmready" state instead
+  of "ready" state is starting master in distributed mode which is
+  conveyed using "-E" postmaster options.
 
   This change should meet the previous expectations, that after
   successful completion of gpstart, distributed transaction can be
@@ -467,9 +469,9 @@ Source code and test changes
   sorting; we now use upstream MinimalTuple for those.
 
 - HeapTuple->t_tableOid has been resurrected. We had removed it in
-  previous GPDB versions for performance reasons, I don't believe that
-  the overhead is really noticeable, at least not in recent PostgreSQL
-  versions.
+  previous GPDB versions for performance reasons, but I don't believe
+  that the overhead is really noticeable, at least not in recent
+  PostgreSQL versions.
 
 - The pg_rewind regression tests were previously implemented in GPDB
   as a shell script. It was done that way when we backported the
@@ -528,8 +530,3 @@ Co-authored-by: Pengzhou Tang <ptang@pivotal.io>
 Co-authored-by: Soumyadeep Chakraborty <sochakraborty@pivotal.io>
 Co-authored-by: Weinan Wang <wewang@pivotal.io>
 Co-authored-by: Zhenghua Lyu <kainwen@gmail.com>
-
-
-OPEN ITEMS
-
-- Is log_line_prefix resurrected? (a3dd474470f35f87a69c11d8e292923389813cf8)
