@@ -1,6 +1,3 @@
-Here's a little script to auto-resolve the most trivial merge conflicts:
-
-```
 #!/usr/bin/perl
 #
 # Try to resolve trivial conflicts automatically.
@@ -149,5 +146,3 @@ sub process_file
 }
 
 process_file($ARGV[0])
-```
- 

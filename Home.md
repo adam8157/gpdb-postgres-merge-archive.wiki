@@ -31,12 +31,6 @@ Pivotal employees have access to a private repository which has Greenplum's hist
 How to run tests:  
 [Running tests against merge branch](https://github.com/greenplum-db/gpdb-postgres-merge/wiki/Running-tests-against-merge-branch)
 
-How to Concourse CI:  
-The Concourse CI is hosted publicly at https://pg-merge.ci.gpdb.pivotal.io. To add/update a new merge pipeline, currently, a Pivotal employee must update the secrets yaml file (prefixed with gpdb_merge) in a private Pivotal continuous integration repository and follow the comments in that yaml file. Check the Github file history on the secrets yaml file for an example of what to update. The file may also need to be updated (e.g. add some variables) to adapt to new pipeline changes from GPDB master.
-
-Spreadsheet that lists all the commits between 8.3 and 9.5:  
-[Commit Spreadsheet](https://docs.google.com/spreadsheets/d/1dDDDqV4ysVmDHjzLPjZGO6IMJO5DKldbgIZv8x3uMJQ/edit?usp=sharing)
-
 Earlier plans when we used to break down into smaller iterations:  
 [8.4 breakdown](https://groups.google.com/a/greenplum.org/d/msg/gpdb-dev/qlTs4J36Xo4/OhGzrZDhCgAJ)  
 [9.0 breakdown](https://groups.google.com/a/greenplum.org/d/msg/gpdb-dev/WvGUobgpQAI/PGwXfe24AgAJ)  
@@ -45,7 +39,7 @@ Earlier plans when we used to break down into smaller iterations:
 ## Tips & Tricks
 
 * Here's a little perl script that auto-resolves the most trivial merge conflicts:  
-[[resolve-whitespace-diffs.pl]]
+[resolve-whitespace-diffs.pl](resolve-whitespace-diffs.pl)
 
 * The upstream sources will be consulted regularly: for example, clone a PostgreSQL tree into a directory named 8.4 and check out `REL8_4_STABLE`, and another one in a 8.3 directory with `REL8_3_STABLE`. That will make it easy to compare versions of files.
 
